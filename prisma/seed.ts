@@ -1,17 +1,10 @@
 import "dotenv/config"
 import bcrypt from 'bcryptjs'
-import path from 'path'
 // Use the standard Prisma client import
 import { PrismaClient } from '@prisma/client'
 
-const dbPath = path.join(process.cwd(), 'prisma', 'dev.db')
-const prisma = new PrismaClient({
-  datasources: {
-    db: {
-      url: `file:${dbPath}`
-    }
-  }
-})
+// Use DATABASE_URL from environment (works for both SQLite and PostgreSQL)
+const prisma = new PrismaClient()
 
 async function main() {
   // Clear existing data (with error handling in case tables don't exist)
