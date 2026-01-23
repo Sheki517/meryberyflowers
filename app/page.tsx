@@ -110,51 +110,74 @@ export default function Home() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 lg:gap-8 mb-6 md:mb-8">
               {/* Buyer Option */}
-              <Link
-                href="/products"
-                onClick={() => {
-                  if (typeof window !== 'undefined') {
-                    sessionStorage.setItem('preferredRole', 'CUSTOMER')
-                  }
-                  setShowRoleSelection(false)
-                }}
-                className="relative p-5 md:p-8 rounded-2xl border-2 border-pink-200 bg-gradient-to-br from-white to-pink-50 hover:border-pink-500 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 text-center group overflow-hidden"
-              >
+              <div className="relative p-5 md:p-8 rounded-2xl border-2 border-pink-200 bg-gradient-to-br from-white to-pink-50 hover:border-pink-500 hover:shadow-2xl transition-all duration-300 text-center group overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-pink-100 rounded-full -mr-16 -mt-16 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                 <div className="relative z-10">
                   <div className="text-5xl md:text-6xl mb-3 md:mb-5 transform group-hover:scale-110 transition-transform">🛒</div>
                   <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-2 md:mb-3 group-hover:text-pink-600 transition-colors">Buyer</h3>
-                  <p className="text-gray-800 text-sm md:text-base mb-4 md:mb-6 font-medium leading-relaxed">Browse and purchase flowers without an account</p>
-                  <div className="inline-flex items-center gap-2 text-pink-600 font-bold text-base md:text-lg group-hover:gap-3 transition-all">
-                    Continue as Guest
-                    <span className="text-lg md:text-xl">→</span>
+                  <p className="text-gray-800 text-sm md:text-base mb-4 md:mb-6 font-medium leading-relaxed">Browse and purchase flowers</p>
+                  <div className="flex flex-col gap-2">
+                    <Link
+                      href="/products"
+                      onClick={() => {
+                        if (typeof window !== 'undefined') {
+                          sessionStorage.setItem('preferredRole', 'CUSTOMER')
+                        }
+                        setShowRoleSelection(false)
+                      }}
+                      className="w-full bg-pink-600 text-white px-4 py-2.5 rounded-lg hover:bg-pink-700 transition-colors font-semibold text-sm md:text-base"
+                    >
+                      Continue as Guest
+                    </Link>
+                    <Link
+                      href="/login"
+                      onClick={() => {
+                        if (typeof window !== 'undefined') {
+                          sessionStorage.setItem('preferredRole', 'CUSTOMER')
+                        }
+                        setShowRoleSelection(false)
+                      }}
+                      className="w-full bg-white text-pink-600 border-2 border-pink-600 px-4 py-2.5 rounded-lg hover:bg-pink-50 transition-colors font-semibold text-sm md:text-base"
+                    >
+                      Login / Sign Up
+                    </Link>
                   </div>
                 </div>
-              </Link>
+              </div>
 
               {/* Supplier Option */}
-              <Link
-                href="/register"
-                onClick={() => {
-                  if (typeof window !== 'undefined') {
-                    sessionStorage.setItem('preferredRole', 'SUPPLIER')
-                    sessionStorage.setItem('registrationRole', 'SUPPLIER')
-                  }
-                  setShowRoleSelection(false)
-                }}
-                className="relative p-5 md:p-8 rounded-2xl border-2 border-rose-200 bg-gradient-to-br from-white to-rose-50 hover:border-rose-500 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 text-center group overflow-hidden"
-              >
+              <div className="relative p-5 md:p-8 rounded-2xl border-2 border-rose-200 bg-gradient-to-br from-white to-rose-50 hover:border-rose-500 hover:shadow-2xl transition-all duration-300 text-center group overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-rose-100 rounded-full -mr-16 -mt-16 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                 <div className="relative z-10">
                   <div className="text-5xl md:text-6xl mb-3 md:mb-5 transform group-hover:scale-110 transition-transform">🌺</div>
                   <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-2 md:mb-3 group-hover:text-rose-600 transition-colors">Supplier</h3>
                   <p className="text-gray-800 text-sm md:text-base mb-4 md:mb-6 font-medium leading-relaxed">Sell your flowers and manage inventory</p>
-                  <div className="inline-flex items-center gap-2 text-rose-600 font-bold text-base md:text-lg group-hover:gap-3 transition-all">
-                    Sign Up Required
-                    <span className="text-lg md:text-xl">→</span>
+                  <div className="flex flex-col gap-2">
+                    <Link
+                      href="/login"
+                      onClick={() => {
+                        setShowRoleSelection(false)
+                      }}
+                      className="w-full bg-rose-600 text-white px-4 py-2.5 rounded-lg hover:bg-rose-700 transition-colors font-semibold text-sm md:text-base"
+                    >
+                      Login
+                    </Link>
+                    <Link
+                      href="/register"
+                      onClick={() => {
+                        if (typeof window !== 'undefined') {
+                          sessionStorage.setItem('preferredRole', 'SUPPLIER')
+                          sessionStorage.setItem('registrationRole', 'SUPPLIER')
+                        }
+                        setShowRoleSelection(false)
+                      }}
+                      className="w-full bg-white text-rose-600 border-2 border-rose-600 px-4 py-2.5 rounded-lg hover:bg-rose-50 transition-colors font-semibold text-sm md:text-base"
+                    >
+                      Sign Up
+                    </Link>
                   </div>
                 </div>
-              </Link>
+              </div>
 
               {/* Admin Option */}
               <Link
@@ -169,18 +192,17 @@ export default function Home() {
                   <div className="text-5xl md:text-6xl mb-3 md:mb-5 transform group-hover:scale-110 transition-transform">👑</div>
                   <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-2 md:mb-3 group-hover:text-purple-600 transition-colors">Admin</h3>
                   <p className="text-gray-800 text-sm md:text-base mb-4 md:mb-6 font-medium leading-relaxed">Manage platform, suppliers, and orders</p>
-                  <div className="inline-flex items-center gap-2 text-purple-600 font-bold text-base md:text-lg group-hover:gap-3 transition-all">
+                  <div className="w-full bg-purple-600 text-white px-4 py-2.5 rounded-lg hover:bg-purple-700 transition-colors font-semibold text-sm md:text-base inline-block">
                     Login Required
-                    <span className="text-lg md:text-xl">→</span>
                   </div>
                 </div>
               </Link>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-gray-200 text-center">
-              <p className="text-gray-700 text-base font-medium">
-                <span className="text-pink-600 font-semibold">Buyers</span> can browse without an account • 
-                <span className="text-rose-600 font-semibold"> Suppliers</span> and 
+            <div className="mt-6 md:mt-8 pt-4 md:pt-6 border-t border-gray-200 text-center">
+              <p className="text-gray-700 text-sm md:text-base font-medium">
+                <span className="text-pink-600 font-semibold">Buyers</span> can browse as guests or create an account • 
+                <span className="text-rose-600 font-semibold"> Suppliers</span> can login or sign up • 
                 <span className="text-purple-600 font-semibold"> Admins</span> must login
               </p>
             </div>
