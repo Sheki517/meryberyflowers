@@ -15,22 +15,22 @@ export async function GET() {
         user: {
           select: {
             name: true,
-            email: true
-          }
+            email: true,
+          },
         },
-        items: {
+        orderItems: {
           include: {
             product: {
               select: {
-                name: true
-              }
-            }
-          }
-        }
+                name: true,
+              },
+            },
+          },
+        },
       },
       orderBy: {
-        createdAt: 'desc'
-      }
+        createdAt: 'desc',
+      },
     })
 
     return NextResponse.json(orders)
