@@ -39,6 +39,19 @@ export default function Home() {
     } else {
       setShowRoleSelection(false)
     }
+  }, [status, session])
+
+  // Prevent body scroll when modal is open
+  useEffect(() => {
+    if (showRoleSelection) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = 'unset'
+    }
+    return () => {
+      document.body.style.overflow = 'unset'
+    }
+  }, [showRoleSelection])
 
     fetch('/api/products')
       .then(async res => {
@@ -179,7 +192,7 @@ export default function Home() {
 
   // Normal home page for authenticated users or after closing modal
   return (
-    <div className="min-h-screen bg-gradient-to-b from-pink-50 to-white">
+    <div className="min-h-screen bg-gradient-to-b from-pink-50 to-white overflow-x-hidden">
       <Navigation />
 
       {/* Hero Section */}
