@@ -5,6 +5,7 @@ import Navigation from '../components/Navigation'
 import Footer from '../components/Footer'
 import Link from 'next/link'
 import { getFlowerEmoji } from '../lib/flowerEmoji'
+import { getCuratedFlowerImage } from '../lib/flowerImages'
 
 export default function CartPage() {
   const { cartItems, removeFromCart, updateQuantity, clearCart, getTotalPrice, getTotalItems } = useCart()
@@ -55,16 +56,28 @@ export default function CartPage() {
                   key={item.id}
                   className="bg-white rounded-2xl shadow-lg p-6 flex flex-col sm:flex-row gap-4"
                 >
-                  <div className="h-32 w-32 bg-gradient-to-br from-pink-100 to-rose-100 rounded-lg flex items-center justify-center text-5xl flex-shrink-0">
-                    {item.imageUrl && (item.imageUrl.startsWith('http') || item.imageUrl.startsWith('/')) ? (
-                      <img 
-                        src={item.imageUrl} 
-                        alt={item.name} 
-                        className="w-full h-full object-cover rounded-lg"
-                      />
-                    ) : (
-                      <span>{getFlowerEmoji(item.category, item.name)}</span>
-                    )}
+                  <div className="h-32 w-32 bg-gradient-to-br from-pink-100 to-rose-100 rounded-lg flex items-center justify-center text-5xl flex-shrink-0 overflow-hidden">
+                    <img 
+                      src={item.imageUrl || getCuratedFlowerImage(item.category, item.name)} 
+                      alt={item.name} 
+                      className="w-full h-full object-cover rounded-lg"
+                      onError={(e) => {
+                        const target = e.currentTarget
+                        const fallbackUrl = getCuratedFlowerImage(item.category, item.name)
+                        if (target.src !== fallbackUrl) {
+                          target.src = fallbackUrl
+                        } else {
+                          target.style.display = 'none'
+                          const parent = target.parentElement
+                          if (parent && !parent.querySelector('span.fallback-emoji')) {
+                            const fallback = document.createElement('span')
+                            fallback.className = 'text-5xl fallback-emoji'
+                            fallback.textContent = getFlowerEmoji(item.category, item.name)
+                            parent.appendChild(fallback)
+                          }
+                        }
+                      }}
+                    />
                   </div>
                   <div className="flex-1">
                     <h3 className="text-xl font-bold text-gray-900 mb-2">{item.name}</h3>

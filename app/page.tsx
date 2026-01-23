@@ -6,6 +6,7 @@ import { useSession } from 'next-auth/react'
 import Navigation from './components/Navigation'
 import Footer from './components/Footer'
 import { getFlowerEmoji } from './lib/flowerEmoji'
+import { getCuratedFlowerImage } from './lib/flowerImages'
 
 interface Product {
   id: string
@@ -229,33 +230,28 @@ export default function Home() {
                 >
                   {/* Image Container with Gradient Overlay */}
                   <div className="relative h-80 bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 overflow-hidden">
-                    {product.imageUrl && (product.imageUrl.startsWith('http') || product.imageUrl.startsWith('/')) ? (
-                      <>
-                        <img 
-                          src={product.imageUrl} 
-                          alt={product.name} 
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                          onError={(e) => {
-                            const target = e.currentTarget
-                            target.style.display = 'none'
-                            const parent = target.parentElement
-                            if (parent && !parent.querySelector('span.fallback-emoji')) {
-                              const fallback = document.createElement('span')
-                              fallback.className = 'text-9xl fallback-emoji opacity-60'
-                              fallback.textContent = getFlowerEmoji(product.category, product.name)
-                              parent.appendChild(fallback)
-                            }
-                          }}
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                      </>
-                    ) : (
-                      <div className="flex items-center justify-center h-full">
-                        <span className="text-9xl opacity-60 group-hover:opacity-80 group-hover:scale-110 transition-all duration-300">
-                          {getFlowerEmoji(product.category, product.name)}
-                        </span>
-                      </div>
-                    )}
+                    <img 
+                      src={product.imageUrl || getCuratedFlowerImage(product.category, product.name)} 
+                      alt={product.name} 
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      onError={(e) => {
+                        const target = e.currentTarget
+                        const fallbackUrl = getCuratedFlowerImage(product.category, product.name)
+                        if (target.src !== fallbackUrl) {
+                          target.src = fallbackUrl
+                        } else {
+                          target.style.display = 'none'
+                          const parent = target.parentElement
+                          if (parent && !parent.querySelector('span.fallback-emoji')) {
+                            const fallback = document.createElement('span')
+                            fallback.className = 'text-9xl fallback-emoji opacity-60'
+                            fallback.textContent = getFlowerEmoji(product.category, product.name)
+                            parent.appendChild(fallback)
+                          }
+                        }
+                      }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                     {/* Category Badge */}
                     {product.category && (
                       <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-md">

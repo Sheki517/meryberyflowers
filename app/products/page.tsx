@@ -5,6 +5,7 @@ import Navigation from '../components/Navigation'
 import Footer from '../components/Footer'
 import { useCart } from '../context/CartContext'
 import { getFlowerEmoji } from '../lib/flowerEmoji'
+import { getCuratedFlowerImage } from '../lib/flowerImages'
 
 interface Product {
   id: string
@@ -128,20 +129,20 @@ export default function ProductsPage() {
                   placeholder="Search flowers..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent text-gray-900 placeholder-gray-400"
+                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 text-gray-900 placeholder:text-gray-500 bg-white shadow-sm"
                 />
-                <svg className="absolute left-3 top-3.5 h-5 w-5 text-gray-800 font-medium" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="absolute left-3 top-3.5 h-5 w-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </div>
             </div>
 
             {/* Category Filter */}
-            <div className="md:w-48">
+            <div className="md:w-56">
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 bg-white text-gray-900"
               >
                 <option value="all">All Categories</option>
                 {categories && categories.filter(cat => cat !== null).map(cat => (
@@ -151,11 +152,11 @@ export default function ProductsPage() {
             </div>
 
             {/* Sort */}
-            <div className="md:w-48">
+            <div className="md:w-56">
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 bg-white text-gray-900"
               >
                 <option value="name">Sort by Name</option>
                 <option value="price-asc">Price: Low to High</option>
@@ -197,39 +198,31 @@ export default function ProductsPage() {
                   className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all transform hover:-translate-y-2 overflow-hidden group"
                 >
                   <div className="h-64 bg-gradient-to-br from-pink-100 to-rose-100 flex items-center justify-center overflow-hidden relative group-hover:scale-110 transition-transform">
-                    {product.imageUrl && (product.imageUrl.startsWith('http') || product.imageUrl.startsWith('/')) ? (
-                      <>
-                        <img 
-                          src={product.imageUrl} 
-                          alt={product.name} 
-                          className="w-full h-full object-cover"
-                          onError={(e) => {
-                            const target = e.currentTarget
-                            target.style.display = 'none'
-                            const parent = target.parentElement
-                            if (parent && !parent.querySelector('span.fallback-emoji')) {
-                              const fallback = document.createElement('span')
-                              fallback.className = 'text-8xl fallback-emoji'
-                              fallback.textContent = getFlowerEmoji(product.category, product.name)
-                              parent.appendChild(fallback)
-                            }
-                          }}
-                        />
-                        {product.stockQuantity === 0 && (
-                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
-                            <span className="bg-red-500 text-white px-4 py-2 rounded-lg font-semibold">Out of Stock</span>
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      <>
-                        <span className="text-8xl">{getFlowerEmoji(product.category, product.name)}</span>
-                        {product.stockQuantity === 0 && (
-                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
-                            <span className="bg-red-500 text-white px-4 py-2 rounded-lg font-semibold">Out of Stock</span>
-                          </div>
-                        )}
-                      </>
+                    <img 
+                      src={product.imageUrl || getCuratedFlowerImage(product.category, product.name)} 
+                      alt={product.name} 
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        const target = e.currentTarget
+                        const fallbackUrl = getCuratedFlowerImage(product.category, product.name)
+                        if (target.src !== fallbackUrl) {
+                          target.src = fallbackUrl
+                        } else {
+                          target.style.display = 'none'
+                          const parent = target.parentElement
+                          if (parent && !parent.querySelector('span.fallback-emoji')) {
+                            const fallback = document.createElement('span')
+                            fallback.className = 'text-8xl fallback-emoji'
+                            fallback.textContent = getFlowerEmoji(product.category, product.name)
+                            parent.appendChild(fallback)
+                          }
+                        }
+                      }}
+                    />
+                    {product.stockQuantity === 0 && (
+                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
+                        <span className="bg-red-500 text-white px-4 py-2 rounded-lg font-semibold">Out of Stock</span>
+                      </div>
                     )}
                   </div>
                   <div className="p-6">

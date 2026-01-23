@@ -7,6 +7,7 @@ import Footer from '../../components/Footer'
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
 import { getFlowerEmoji } from '../../lib/flowerEmoji'
+import { getCuratedFlowerImage } from '../../lib/flowerImages'
 
 export default function OrderDetailPage() {
   const params = useParams()
@@ -200,17 +201,27 @@ export default function OrderDetailPage() {
               <div className="space-y-4">
                 {order.orderItems.map((item: any) => (
                   <div key={item.id} className="flex items-center gap-4 pb-4 border-b border-gray-200 last:border-0">
-                    {item.product?.imageUrl ? (
-                      <img
-                        src={item.product.imageUrl}
-                        alt={item.product.name || 'Product'}
-                        className="w-20 h-20 object-cover rounded-lg"
-                      />
-                    ) : (
-                      <div className="w-20 h-20 bg-gray-100 rounded-lg flex items-center justify-center text-gray-800 font-medium text-4xl">
-                        <span className="text-2xl">{item.product?.category ? getFlowerEmoji(item.product.category, item.product.name) : '🌺'}</span>
-                      </div>
-                    )}
+                    <img
+                      src={item.product?.imageUrl || getCuratedFlowerImage(item.product?.category, item.product?.name)} 
+                      alt={item.product?.name || 'Product'}
+                      className="w-20 h-20 object-cover rounded-lg"
+                      onError={(e) => {
+                        const target = e.currentTarget
+                        const fallbackUrl = getCuratedFlowerImage(item.product?.category, item.product?.name)
+                        if (target.src !== fallbackUrl) {
+                          target.src = fallbackUrl
+                        } else {
+                          target.style.display = 'none'
+                          const parent = target.parentElement
+                          if (parent && !parent.querySelector('span.fallback-emoji')) {
+                            const fallback = document.createElement('span')
+                            fallback.className = 'text-2xl fallback-emoji'
+                            fallback.textContent = item.product?.category ? getFlowerEmoji(item.product.category, item.product.name) : '🌺'
+                            parent.appendChild(fallback)
+                          }
+                        }
+                      }}
+                    />
                     <div className="flex-1">
                       <h3 className="font-semibold text-gray-900 text-lg">{item.product?.name || 'Product'}</h3>
                       <p className="text-sm text-gray-900 font-medium">Quantity: {item.quantity}</p>

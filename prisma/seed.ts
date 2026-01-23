@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs'
 import path from 'path'
 // Use the generated Prisma client entry point
 import { PrismaClient } from '../app/generated/prisma/client'
+import { getCuratedFlowerImage } from '../app/lib/flowerImages'
 
 const dbPath = path.join(process.cwd(), 'prisma', 'dev.db')
 const prisma = new PrismaClient({
@@ -102,7 +103,7 @@ async function main() {
     }
   })
 
-  // Create products
+  // Create products with real flower images from Unsplash
   const products = [
     {
       name: 'Premium Red Rose Bouquet',
@@ -113,7 +114,7 @@ async function main() {
       stockQuantity: 150,
       supplierId: supplier1.id,
       originCountry: 'Kenya',
-      imageUrl: '🌹'
+      imageUrl: getCuratedFlowerImage('Roses', 'Premium Red Rose Bouquet')
     },
     {
       name: 'Mixed Rose Collection',
@@ -124,7 +125,7 @@ async function main() {
       stockQuantity: 80,
       supplierId: supplier1.id,
       originCountry: 'Kenya',
-      imageUrl: '🌹'
+      imageUrl: getCuratedFlowerImage('Roses', 'Mixed Rose Collection')
     },
     {
       name: 'Classic Red Tulips',
@@ -135,7 +136,7 @@ async function main() {
       stockQuantity: 200,
       supplierId: supplier2.id,
       originCountry: 'Netherlands',
-      imageUrl: '🌷'
+      imageUrl: getCuratedFlowerImage('Tulips', 'Classic Red Tulips')
     },
     {
       name: 'Rainbow Tulip Mix',
@@ -146,7 +147,7 @@ async function main() {
       stockQuantity: 120,
       supplierId: supplier2.id,
       originCountry: 'Netherlands',
-      imageUrl: '🌷'
+      imageUrl: getCuratedFlowerImage('Tulips', 'Rainbow Tulip Mix')
     },
     {
       name: 'White Phalaenopsis Orchid',
@@ -157,7 +158,7 @@ async function main() {
       stockQuantity: 45,
       supplierId: supplier3.id,
       originCountry: 'Thailand',
-      imageUrl: '🌺'
+      imageUrl: getCuratedFlowerImage('Orchids', 'White Phalaenopsis Orchid')
     },
     {
       name: 'Purple Dendrobium Orchid',
@@ -168,7 +169,7 @@ async function main() {
       stockQuantity: 30,
       supplierId: supplier3.id,
       originCountry: 'Thailand',
-      imageUrl: '🌺'
+      imageUrl: getCuratedFlowerImage('Orchids', 'Purple Dendrobium Orchid')
     },
     {
       name: 'Premium Colombian Roses',
@@ -179,7 +180,7 @@ async function main() {
       stockQuantity: 100,
       supplierId: supplier4.id,
       originCountry: 'Colombia',
-      imageUrl: '🌹'
+      imageUrl: getCuratedFlowerImage('Roses', 'Premium Colombian Roses')
     },
     {
       name: 'Pink Peony Bouquet',
@@ -190,7 +191,7 @@ async function main() {
       stockQuantity: 60,
       supplierId: supplier2.id,
       originCountry: 'Netherlands',
-      imageUrl: '🌸'
+      imageUrl: getCuratedFlowerImage('Peonies', 'Pink Peony Bouquet')
     },
     {
       name: 'Sunflower Bouquet',
@@ -201,7 +202,7 @@ async function main() {
       stockQuantity: 90,
       supplierId: supplier1.id,
       originCountry: 'Kenya',
-      imageUrl: '🌻'
+      imageUrl: getCuratedFlowerImage('Sunflowers', 'Sunflower Bouquet')
     },
     {
       name: 'Lily Collection',
@@ -212,7 +213,7 @@ async function main() {
       stockQuantity: 75,
       supplierId: supplier2.id,
       originCountry: 'Netherlands',
-      imageUrl: '🌷'
+      imageUrl: getCuratedFlowerImage('Lilies', 'Lily Collection')
     },
     {
       name: 'Carnation Mix',
@@ -223,7 +224,7 @@ async function main() {
       stockQuantity: 180,
       supplierId: supplier1.id,
       originCountry: 'Kenya',
-      imageUrl: '🌺'
+      imageUrl: getCuratedFlowerImage('Carnations', 'Carnation Mix')
     },
     {
       name: 'Baby\'s Breath Bundle',
@@ -234,7 +235,7 @@ async function main() {
       stockQuantity: 250,
       supplierId: supplier2.id,
       originCountry: 'Netherlands',
-      imageUrl: '🌼'
+      imageUrl: getCuratedFlowerImage('Filler Flowers', 'Baby\'s Breath Bundle')
     }
   ]
 
