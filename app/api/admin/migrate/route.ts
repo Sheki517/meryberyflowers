@@ -309,6 +309,8 @@ export async function POST(request: Request) {
     // Execute the migration SQL - split into individual statements
     // PostgreSQL doesn't allow multiple commands in a single prepared statement
     // IMPORTANT: Execute in order - tables first, then indexes, then constraints
+    
+    // Split by semicolon, but preserve multi-line statements
     const rawStatements = migrationSQL
       .split(';')
       .map(s => s.trim())
@@ -322,10 +324,13 @@ export async function POST(request: Request) {
       .map(s => s.replace(/--.*$/gm, '').trim()) // Remove inline comments
       .filter(s => s.length > 0)
     
+    console.log(`📋 Found ${rawStatements.length} raw SQL statements after splitting`)
+    
     // Separate statements by type to ensure correct execution order
     const createTableStatements: string[] = []
     const createIndexStatements: string[] = []
     const alterTableStatements: string[] = []
+    const unclassifiedStatements: string[] = []
     
     for (const stmt of rawStatements) {
       const upper = stmt.toUpperCase().trim()
@@ -335,7 +340,14 @@ export async function POST(request: Request) {
         createIndexStatements.push(stmt)
       } else if (upper.startsWith('ALTER TABLE')) {
         alterTableStatements.push(stmt)
+      } else {
+        // Log unclassified statements for debugging
+        unclassifiedStatements.push(stmt.substring(0, 50))
       }
+    }
+    
+    if (unclassifiedStatements.length > 0) {
+      console.log(`⚠️ Found ${unclassifiedStatements.length} unclassified statements:`, unclassifiedStatements.slice(0, 3))
     }
     
     // Execute in correct order: tables first, then indexes, then constraints
