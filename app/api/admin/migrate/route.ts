@@ -356,6 +356,13 @@ export async function POST(request: Request) {
     console.log(`📝 Executing ${allStatements.length} SQL statements...`)
     console.log(`   Tables: ${createTableStatements.length}, Indexes: ${createIndexStatements.length}, Constraints: ${alterTableStatements.length}`)
     
+    if (createTableStatements.length === 0) {
+      console.error('❌ WARNING: No CREATE TABLE statements found!')
+      console.error('   First few raw statements:', rawStatements.slice(0, 3).map(s => s.substring(0, 60)))
+    } else {
+      console.log(`   First CREATE TABLE: ${createTableStatements[0].substring(0, 60)}...`)
+    }
+    
     const errors: string[] = []
     let executedCount = 0
     
