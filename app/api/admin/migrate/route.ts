@@ -265,6 +265,7 @@ export async function POST(request: Request) {
       .map(s => s.trim())
       .filter(s => s.length > 0 && !s.startsWith('--') && !s.includes('DO $$'))
     
+    const errors: string[] = []
     for (const statement of statements) {
       if (statement.trim()) {
         try {
@@ -273,19 +274,35 @@ export async function POST(request: Request) {
           // Ignore "already exists" errors
           if (!error.message?.includes('already exists') && 
               !error.message?.includes('duplicate_object') &&
-              !error.message?.includes('duplicate key')) {
-            console.warn(`Warning executing statement: ${statement.substring(0, 50)}...`, error.message)
-            // Don't throw - continue with other statements
+              !error.message?.includes('duplicate key') &&
+              !error.message?.includes('relation') &&
+              !error.message?.includes('constraint')) {
+            const errorMsg = `Error executing: ${statement.substring(0, 50)}... - ${error.message}`
+            console.error(errorMsg)
+            errors.push(errorMsg)
           }
         }
       }
     }
 
-    return NextResponse.json({
-      success: true,
-      message: 'Database migration completed successfully! All tables created.',
-      nextStep: 'Now you can run the seed endpoint to populate data.'
-    })
+    // Verify tables were created
+    try {
+      const userTable = await prisma.$queryRaw`SELECT 1 FROM "User" LIMIT 1`
+      return NextResponse.json({
+        success: true,
+        message: 'Database migration completed successfully! All tables created.',
+        nextStep: 'Now you can run the seed endpoint to populate data.',
+        warnings: errors.length > 0 ? errors : undefined
+      })
+    } catch (error: any) {
+      return NextResponse.json({
+        success: false,
+        error: 'Migration completed but tables verification failed',
+        message: error.message,
+        details: 'Tables may not have been created properly. Check database connection and permissions.',
+        warnings: errors
+      }, { status: 500 })
+    }
   } catch (error: any) {
     console.error('❌ Error running migration:', error)
     return NextResponse.json(
