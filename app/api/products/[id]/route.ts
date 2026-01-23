@@ -3,10 +3,9 @@ import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/app/lib/auth'
 import { prisma } from '@/app/lib/prisma'
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+type Ctx = { params: Promise<{ id: string }> }
+
+export async function GET(request: NextRequest, context: Ctx) {
   try {
     const session = await getServerSession(authOptions)
     if (!session || session.user.role !== 'SUPPLIER') {
@@ -21,8 +20,10 @@ export async function GET(
       return NextResponse.json({ error: 'Supplier not found' }, { status: 404 })
     }
 
+    const { id } = await context.params
+
     const product = await prisma.product.findUnique({
-      where: { id: params.id }
+      where: { id }
     })
 
     if (!product || product.supplierId !== supplier.id) {
@@ -39,10 +40,7 @@ export async function GET(
   }
 }
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PUT(request: NextRequest, context: Ctx) {
   try {
     const session = await getServerSession(authOptions)
     if (!session || session.user.role !== 'SUPPLIER') {
@@ -57,8 +55,10 @@ export async function PUT(
       return NextResponse.json({ error: 'Supplier not found' }, { status: 404 })
     }
 
+    const { id } = await context.params
+
     const product = await prisma.product.findUnique({
-      where: { id: params.id }
+      where: { id }
     })
 
     if (!product || product.supplierId !== supplier.id) {
@@ -69,7 +69,7 @@ export async function PUT(
     const { name, description, price, currency, category, stockQuantity, imageUrl, originCountry } = body
 
     const updatedProduct = await prisma.product.update({
-      where: { id: params.id },
+      where: { id },
       data: {
         name,
         description: description || null,
@@ -92,10 +92,7 @@ export async function PUT(
   }
 }
 
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(request: NextRequest, context: Ctx) {
   try {
     const session = await getServerSession(authOptions)
     if (!session || session.user.role !== 'SUPPLIER') {
@@ -110,8 +107,10 @@ export async function DELETE(
       return NextResponse.json({ error: 'Supplier not found' }, { status: 404 })
     }
 
+    const { id } = await context.params
+
     const product = await prisma.product.findUnique({
-      where: { id: params.id }
+      where: { id }
     })
 
     if (!product || product.supplierId !== supplier.id) {
@@ -119,7 +118,7 @@ export async function DELETE(
     }
 
     await prisma.product.delete({
-      where: { id: params.id }
+      where: { id }
     })
 
     return NextResponse.json({ success: true })
