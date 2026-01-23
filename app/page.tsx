@@ -258,21 +258,21 @@ export default function Home() {
               <div className="text-6xl mb-6 flex justify-center">
                 <span className="text-6xl">🌍</span>
               </div>
-              <h3 className="text-xl font-semibold mb-3 text-gray-400">Global Network</h3>
+              <h3 className="text-xl font-semibold mb-3 text-gray-800">Global Network</h3>
               <p className="text-gray-700 text-base">Sourced from premium farms worldwide</p>
             </div>
             <div className="text-center p-6">
               <div className="text-6xl mb-6 flex justify-center">
                 <span className="text-6xl">🚚</span>
               </div>
-              <h3 className="text-xl font-semibold mb-3 text-gray-400">Fast Delivery</h3>
+              <h3 className="text-xl font-semibold mb-3 text-gray-800">Fast Delivery</h3>
               <p className="text-gray-700 text-base">Fresh flowers delivered to your door</p>
             </div>
             <div className="text-center p-6">
               <div className="text-6xl mb-6 flex justify-center">
                 <span className="text-6xl">✨</span>
               </div>
-              <h3 className="text-xl font-semibold mb-3 text-gray-400">Premium Quality</h3>
+              <h3 className="text-xl font-semibold mb-3 text-gray-800">Premium Quality</h3>
               <p className="text-gray-700 text-base">Hand-picked and carefully selected</p>
             </div>
           </div>
