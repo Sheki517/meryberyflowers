@@ -33,10 +33,8 @@ export default function Home() {
       }
     }
 
-    // Show role selection for unauthenticated users
-    if (status === 'unauthenticated') {
-      setShowRoleSelection(true)
-    } else {
+    // Don't auto-show role selection - let user click "Get Started" button
+    if (status === 'authenticated') {
       setShowRoleSelection(false)
     }
   }, [status, session])
@@ -83,30 +81,81 @@ export default function Home() {
       })
   }, [status])
 
-  // Role Selection Modal
-  if (showRoleSelection && status === 'unauthenticated') {
+  // Welcome page for unauthenticated users with description, then role selection modal
+  if (status === 'unauthenticated') {
     return (
       <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-white">
         <Navigation />
         
-        {/* Role Selection Modal */}
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-5xl w-full p-6 md:p-10 lg:p-12 relative border border-pink-100 my-auto min-h-fit max-h-[95vh] overflow-y-auto">
+        {/* Welcome Hero Section */}
+        <section className="relative overflow-hidden py-20 md:py-32 px-4 sm:px-6 lg:px-8">
+          <div className="absolute inset-0 bg-gradient-to-r from-pink-100/30 to-rose-100/30"></div>
+          <div className="relative max-w-4xl mx-auto text-center">
+            <div className="text-7xl md:text-9xl mb-6 md:mb-8 animate-bounce">🌹</div>
+            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-gray-900 mb-6 md:mb-8 leading-tight">
+              Welcome to
+              <span className="block bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent mt-2">
+                Merybery Flowers
+              </span>
+            </h1>
+            <p className="text-lg md:text-xl lg:text-2xl text-gray-800 font-medium mb-4 md:mb-6 max-w-3xl mx-auto leading-relaxed">
+              Your premier destination for fresh, premium flowers from around the world
+            </p>
+            <p className="text-base md:text-lg text-gray-700 mb-8 md:mb-12 max-w-2xl mx-auto leading-relaxed">
+              Whether you're looking to buy beautiful bouquets, sell your floral products, or manage our platform, 
+              we've got everything you need. Join our global community of flower enthusiasts and suppliers.
+            </p>
             <button
-              onClick={() => setShowRoleSelection(false)}
-              className="absolute top-4 right-4 md:top-6 md:right-6 text-gray-500 hover:text-gray-900 text-2xl md:text-3xl font-light w-8 h-8 md:w-10 md:h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors z-20"
-              aria-label="Close"
+              onClick={() => setShowRoleSelection(true)}
+              className="bg-gradient-to-r from-pink-600 to-rose-500 text-white px-8 py-4 md:px-12 md:py-5 rounded-xl hover:from-pink-700 hover:to-rose-600 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 text-lg md:text-xl font-semibold"
             >
-              ×
+              Get Started →
             </button>
-            
-            <div className="text-center mb-6 md:mb-10">
-              <div className="text-5xl md:text-7xl mb-4 md:mb-6 animate-bounce">🌹</div>
-              <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-2 md:mb-3 bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent">
-                Welcome to Merybery Flowers
-              </h2>
-              <p className="text-base md:text-xl text-gray-800 font-medium">Please select your role to continue</p>
+          </div>
+        </section>
+
+        {/* Quick Features Preview */}
+        <section className="py-12 md:py-16 bg-white/50">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+              <div className="text-center p-6">
+                <div className="text-5xl md:text-6xl mb-4">🌍</div>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">Global Selection</h3>
+                <p className="text-gray-700 text-sm md:text-base">Premium flowers sourced from trusted suppliers worldwide</p>
+              </div>
+              <div className="text-center p-6">
+                <div className="text-5xl md:text-6xl mb-4">✨</div>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">Fresh & Quality</h3>
+                <p className="text-gray-700 text-sm md:text-base">Hand-picked and carefully selected for the best quality</p>
+              </div>
+              <div className="text-center p-6">
+                <div className="text-5xl md:text-6xl mb-4">🚀</div>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">Easy Platform</h3>
+                <p className="text-gray-700 text-sm md:text-base">Simple tools for buyers, suppliers, and administrators</p>
+              </div>
             </div>
+          </div>
+        </section>
+
+        {/* Role Selection Modal */}
+        {showRoleSelection && (
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">
+            <div className="bg-white rounded-3xl shadow-2xl max-w-5xl w-full p-6 md:p-10 lg:p-12 relative border border-pink-100 my-auto min-h-fit max-h-[95vh] overflow-y-auto">
+              <button
+                onClick={() => setShowRoleSelection(false)}
+                className="absolute top-4 right-4 md:top-6 md:right-6 text-gray-500 hover:text-gray-900 text-2xl md:text-3xl font-light w-8 h-8 md:w-10 md:h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors z-20"
+                aria-label="Close"
+              >
+                ×
+              </button>
+              
+              <div className="text-center mb-6 md:mb-10">
+                <div className="text-5xl md:text-7xl mb-4 md:mb-6">🌹</div>
+                <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-2 md:mb-3 bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent">
+                  Choose Your Role
+                </h2>
+                <p className="text-base md:text-xl text-gray-800 font-medium">Select how you'd like to use Merybery Flowers</p>
+              </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 lg:gap-8 mb-6 md:mb-8">
               {/* Buyer Option */}
@@ -208,6 +257,7 @@ export default function Home() {
             </div>
           </div>
         </div>
+        )}
 
         <Footer />
       </div>
