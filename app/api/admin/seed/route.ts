@@ -3,10 +3,10 @@ import { prisma } from '@/app/lib/prisma'
 import bcrypt from 'bcryptjs'
 
 // ONE-TIME SEED ENDPOINT - DELETE THIS FILE AFTER USE!
-// Access: POST /api/admin/seed?secret=YOUR_SECRET
+// Access: GET or POST /api/admin/seed?secret=YOUR_SECRET
 // Add SEED_SECRET to Vercel environment variables
 
-export async function POST(request: Request) {
+async function handleSeed(request: Request) {
   try {
     const { searchParams } = new URL(request.url)
     const secret = searchParams.get('secret')
@@ -367,4 +367,13 @@ export async function POST(request: Request) {
       { status: 500 }
     )
   }
+}
+
+// Support both GET (for browser) and POST (for curl/API calls)
+export async function GET(request: Request) {
+  return handleSeed(request)
+}
+
+export async function POST(request: Request) {
+  return handleSeed(request)
 }
