@@ -50,38 +50,27 @@ export async function POST(request: Request) {
       console.log('Tables do not exist, creating schema...')
     }
 
+    // Create enums first (with error handling)
+    const createEnum = async (name: string, values: string[]) => {
+      try {
+        await prisma.$executeRawUnsafe(`CREATE TYPE "${name}" AS ENUM (${values.map(v => `'${v}'`).join(', ')});`)
+      } catch (error: any) {
+        if (!error.message?.includes('already exists') && !error.message?.includes('duplicate_object')) {
+          throw error
+        }
+      }
+    }
+
+    await createEnum('Role', ['CUSTOMER', 'SUPPLIER', 'ADMIN'])
+    await createEnum('OrderStatus', ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'])
+    await createEnum('PaymentMethod', ['PAYPAL', 'MPESA', 'STRIPE'])
+    await createEnum('PaymentStatus', ['PENDING', 'COMPLETED', 'FAILED'])
+
     // Read and execute migration SQL
     // For now, we'll create tables manually using Prisma's schema
     // This is a simplified approach - ideally you'd run the actual migration files
     
     const migrationSQL = `
-      -- CreateEnumType for Role
-      DO $$ BEGIN
-        CREATE TYPE "Role" AS ENUM ('CUSTOMER', 'SUPPLIER', 'ADMIN');
-      EXCEPTION
-        WHEN duplicate_object THEN null;
-      END $$;
-
-      -- CreateEnumType for OrderStatus
-      DO $$ BEGIN
-        CREATE TYPE "OrderStatus" AS ENUM ('PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED');
-      EXCEPTION
-        WHEN duplicate_object THEN null;
-      END $$;
-
-      -- CreateEnumType for PaymentMethod
-      DO $$ BEGIN
-        CREATE TYPE "PaymentMethod" AS ENUM ('PAYPAL', 'MPESA', 'STRIPE');
-      EXCEPTION
-        WHEN duplicate_object THEN null;
-      END $$;
-
-      -- CreateEnumType for PaymentStatus
-      DO $$ BEGIN
-        CREATE TYPE "PaymentStatus" AS ENUM ('PENDING', 'COMPLETED', 'FAILED');
-      EXCEPTION
-        WHEN duplicate_object THEN null;
-      END $$;
 
       -- Create User table
       CREATE TABLE IF NOT EXISTS "User" (
@@ -245,72 +234,28 @@ export async function POST(request: Request) {
         CONSTRAINT "WithdrawalRequest_pkey" PRIMARY KEY ("id")
       );
 
-      -- Add foreign keys
-      DO $$ BEGIN
-        ALTER TABLE "Account" ADD CONSTRAINT "Account_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-      EXCEPTION
-        WHEN duplicate_object THEN null;
-      END $$;
+      -- Add foreign keys (using IF NOT EXISTS pattern)
+      ALTER TABLE "Account" ADD CONSTRAINT "Account_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
-      DO $$ BEGIN
-        ALTER TABLE "Session" ADD CONSTRAINT "Session_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-      EXCEPTION
-        WHEN duplicate_object THEN null;
-      END $$;
+      ALTER TABLE "Session" ADD CONSTRAINT "Session_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
-      DO $$ BEGIN
-        ALTER TABLE "Supplier" ADD CONSTRAINT "Supplier_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-      EXCEPTION
-        WHEN duplicate_object THEN null;
-      END $$;
+      ALTER TABLE "Supplier" ADD CONSTRAINT "Supplier_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
-      DO $$ BEGIN
-        ALTER TABLE "Product" ADD CONSTRAINT "Product_supplierId_fkey" FOREIGN KEY ("supplierId") REFERENCES "Supplier"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-      EXCEPTION
-        WHEN duplicate_object THEN null;
-      END $$;
+      ALTER TABLE "Product" ADD CONSTRAINT "Product_supplierId_fkey" FOREIGN KEY ("supplierId") REFERENCES "Supplier"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
-      DO $$ BEGIN
-        ALTER TABLE "Inventory" ADD CONSTRAINT "Inventory_productId_fkey" FOREIGN KEY ("productId") REFERENCES "Product"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-      EXCEPTION
-        WHEN duplicate_object THEN null;
-      END $$;
+      ALTER TABLE "Inventory" ADD CONSTRAINT "Inventory_productId_fkey" FOREIGN KEY ("productId") REFERENCES "Product"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
-      DO $$ BEGIN
-        ALTER TABLE "Order" ADD CONSTRAINT "Order_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-      EXCEPTION
-        WHEN duplicate_object THEN null;
-      END $$;
+      ALTER TABLE "Order" ADD CONSTRAINT "Order_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
-      DO $$ BEGIN
-        ALTER TABLE "OrderItem" ADD CONSTRAINT "OrderItem_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "Order"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-      EXCEPTION
-        WHEN duplicate_object THEN null;
-      END $$;
+      ALTER TABLE "OrderItem" ADD CONSTRAINT "OrderItem_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "Order"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
-      DO $$ BEGIN
-        ALTER TABLE "OrderItem" ADD CONSTRAINT "OrderItem_productId_fkey" FOREIGN KEY ("productId") REFERENCES "Product"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-      EXCEPTION
-        WHEN duplicate_object THEN null;
-      END $$;
+      ALTER TABLE "OrderItem" ADD CONSTRAINT "OrderItem_productId_fkey" FOREIGN KEY ("productId") REFERENCES "Product"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
-      DO $$ BEGIN
-        ALTER TABLE "Payment" ADD CONSTRAINT "Payment_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "Order"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-      EXCEPTION
-        WHEN duplicate_object THEN null;
-      END $$;
+      ALTER TABLE "Payment" ADD CONSTRAINT "Payment_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "Order"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
-      DO $$ BEGIN
-        ALTER TABLE "WalletTransaction" ADD CONSTRAINT "WalletTransaction_supplierId_fkey" FOREIGN KEY ("supplierId") REFERENCES "Supplier"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-      EXCEPTION
-        WHEN duplicate_object THEN null;
-      END $$;
+      ALTER TABLE "WalletTransaction" ADD CONSTRAINT "WalletTransaction_supplierId_fkey" FOREIGN KEY ("supplierId") REFERENCES "Supplier"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
-      DO $$ BEGIN
-        ALTER TABLE "WithdrawalRequest" ADD CONSTRAINT "WithdrawalRequest_supplierId_fkey" FOREIGN KEY ("supplierId") REFERENCES "Supplier"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-      EXCEPTION
-        WHEN duplicate_object THEN null;
-      END $$;
+      ALTER TABLE "WithdrawalRequest" ADD CONSTRAINT "WithdrawalRequest_supplierId_fkey" FOREIGN KEY ("supplierId") REFERENCES "Supplier"("id") ON DELETE CASCADE ON UPDATE CASCADE;
     `
 
     // Execute the migration SQL - split into individual statements
@@ -318,17 +263,19 @@ export async function POST(request: Request) {
     const statements = migrationSQL
       .split(';')
       .map(s => s.trim())
-      .filter(s => s.length > 0 && !s.startsWith('--'))
+      .filter(s => s.length > 0 && !s.startsWith('--') && !s.includes('DO $$'))
     
     for (const statement of statements) {
       if (statement.trim()) {
         try {
-          await prisma.$executeRawUnsafe(statement + ';')
+          await prisma.$executeRawUnsafe(statement.trim() + ';')
         } catch (error: any) {
           // Ignore "already exists" errors
           if (!error.message?.includes('already exists') && 
-              !error.message?.includes('duplicate_object')) {
+              !error.message?.includes('duplicate_object') &&
+              !error.message?.includes('duplicate key')) {
             console.warn(`Warning executing statement: ${statement.substring(0, 50)}...`, error.message)
+            // Don't throw - continue with other statements
           }
         }
       }
