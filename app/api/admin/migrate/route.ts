@@ -67,17 +67,35 @@ export async function POST(request: Request) {
     try {
       await prisma.$queryRaw`SELECT 1 FROM "User" LIMIT 1`
       tablesExist = true
+      console.log('✅ Tables already exist')
     } catch (error: any) {
       // Tables don't exist, we need to create them
-      console.log('Tables do not exist, creating schema...')
+      console.log('📋 Tables do not exist, creating schema...')
+      tablesExist = false
     }
 
     if (tablesExist) {
-      return NextResponse.json({
-        success: true,
-        message: 'Database tables already exist. You can proceed with seeding.',
-        tablesExist: true
-      })
+      // Double-check by verifying multiple tables
+      const verifyTables = ['User', 'Supplier', 'Product', 'Order']
+      let allExist = true
+      for (const table of verifyTables) {
+        try {
+          await prisma.$queryRawUnsafe(`SELECT 1 FROM "${table}" LIMIT 1`)
+        } catch {
+          allExist = false
+          break
+        }
+      }
+      
+      if (allExist) {
+        return NextResponse.json({
+          success: true,
+          message: 'Database tables already exist. You can proceed with seeding.',
+          tablesExist: true
+        })
+      } else {
+        console.log('⚠️ Some tables missing, proceeding with migration...')
+      }
     }
 
     // Create enums first (with error handling)
@@ -341,39 +359,64 @@ export async function POST(request: Request) {
     
     console.log(`📊 Executed ${executedCount}/${statements.length} statements`)
 
-    // Verify tables were created by checking User table
-    let userTableExists = false
-    try {
-      await prisma.$queryRaw`SELECT 1 FROM "User" LIMIT 1`
-      userTableExists = true
-      console.log('✅ User table verified')
-    } catch (error: any) {
-      console.error('❌ User table verification failed:', error.message)
-      userTableExists = false
-    }
-
-    // Try to verify a few more critical tables
-    const tableChecks = ['Supplier', 'Product', 'Order', 'Payment']
-    const missingTables: string[] = []
-    const existingTables: string[] = []
+    // Verify tables were created by querying information_schema (more reliable)
+    console.log('🔍 Verifying tables were created...')
     
-    for (const tableName of tableChecks) {
-      try {
-        await prisma.$queryRawUnsafe(`SELECT 1 FROM "${tableName}" LIMIT 1`)
-        existingTables.push(tableName)
-      } catch (error: any) {
-        missingTables.push(tableName)
+    const requiredTables = ['User', 'Supplier', 'Product', 'Order', 'Payment', 'OrderItem', 'Account', 'Session']
+    const existingTables: string[] = []
+    const missingTables: string[] = []
+    
+    // Use information_schema to check if tables exist (more reliable than SELECT)
+    try {
+      const result = await prisma.$queryRawUnsafe<Array<{ table_name: string }>>(`
+        SELECT table_name 
+        FROM information_schema.tables 
+        WHERE table_schema = 'public' 
+        AND table_type = 'BASE TABLE'
+        AND table_name IN (${requiredTables.map(t => `'${t}'`).join(', ')})
+      `)
+      
+      const foundTables = result.map(r => r.table_name)
+      
+      for (const table of requiredTables) {
+        if (foundTables.includes(table)) {
+          existingTables.push(table)
+        } else {
+          missingTables.push(table)
+        }
+      }
+      
+      console.log(`✅ Found ${existingTables.length}/${requiredTables.length} tables`)
+      if (missingTables.length > 0) {
+        console.log(`❌ Missing tables: ${missingTables.join(', ')}`)
+      }
+    } catch (error: any) {
+      console.error('❌ Error checking information_schema:', error.message)
+      // Fallback to direct SELECT queries
+      for (const tableName of requiredTables) {
+        try {
+          await prisma.$queryRawUnsafe(`SELECT 1 FROM "${tableName}" LIMIT 1`)
+          existingTables.push(tableName)
+        } catch {
+          missingTables.push(tableName)
+        }
       }
     }
 
-    // If User table doesn't exist, the migration definitely failed
-    if (!userTableExists) {
+    // If critical tables are missing, migration failed
+    const criticalTables = ['User', 'Supplier', 'Product', 'Order']
+    const missingCritical = criticalTables.filter(t => missingTables.includes(t))
+    
+    if (missingCritical.length > 0) {
       return NextResponse.json({
         success: false,
-        error: 'Migration failed - tables not created',
-        message: 'The User table does not exist. The migration SQL may not have executed properly.',
-        details: 'Check Vercel function logs for detailed error messages.',
-        executedStatements: statements.length,
+        error: 'Migration failed - critical tables not created',
+        message: `The following critical tables are missing: ${missingCritical.join(', ')}`,
+        details: 'The migration SQL may not have executed properly. Check Vercel function logs.',
+        executedStatements: executedCount,
+        totalStatements: statements.length,
+        existingTables,
+        missingTables,
         errors: errors.length > 0 ? errors.slice(0, 10) : ['No errors logged, but tables not found'],
         hint: 'Try running the migration again. If it persists, check that DATABASE_URL is correct and the database is accessible.'
       }, { status: 500 })
@@ -384,7 +427,7 @@ export async function POST(request: Request) {
         success: false,
         error: 'Some tables are missing',
         missingTables,
-        existingTables: ['User', ...existingTables],
+        existingTables,
         message: 'Migration partially completed. Some tables are missing.',
         warnings: errors.length > 0 ? errors.slice(0, 10) : undefined
       }, { status: 500 })
@@ -394,8 +437,9 @@ export async function POST(request: Request) {
       success: true,
       message: 'Database migration completed successfully! All tables created and verified.',
       nextStep: 'Now you can run the seed endpoint to populate data.',
-      verifiedTables: ['User', ...tableChecks],
-      executedStatements: statements.length,
+      verifiedTables: existingTables,
+      executedStatements: executedCount,
+      totalStatements: statements.length,
       warnings: errors.length > 0 ? errors.slice(0, 5) : undefined
     })
   } catch (error: any) {
