@@ -3,9 +3,10 @@ import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/app/lib/auth'
 import { prisma } from '@/app/lib/prisma'
 
-type Ctx = { params: Promise<{ id: string }> }
-
-export async function GET(request: NextRequest, context: Ctx) {
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
     const session = await getServerSession(authOptions)
     if (!session || session.user.role !== 'SUPPLIER') {
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest, context: Ctx) {
       return NextResponse.json({ error: 'Supplier not found' }, { status: 404 })
     }
 
-    const { id } = await context.params
+    const { id } = await params
 
     const product = await prisma.product.findUnique({
       where: { id }
@@ -40,7 +41,10 @@ export async function GET(request: NextRequest, context: Ctx) {
   }
 }
 
-export async function PUT(request: NextRequest, context: Ctx) {
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
     const session = await getServerSession(authOptions)
     if (!session || session.user.role !== 'SUPPLIER') {
@@ -55,7 +59,7 @@ export async function PUT(request: NextRequest, context: Ctx) {
       return NextResponse.json({ error: 'Supplier not found' }, { status: 404 })
     }
 
-    const { id } = await context.params
+    const { id } = await params
 
     const product = await prisma.product.findUnique({
       where: { id }
@@ -92,7 +96,10 @@ export async function PUT(request: NextRequest, context: Ctx) {
   }
 }
 
-export async function DELETE(request: NextRequest, context: Ctx) {
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
     const session = await getServerSession(authOptions)
     if (!session || session.user.role !== 'SUPPLIER') {
@@ -107,7 +114,7 @@ export async function DELETE(request: NextRequest, context: Ctx) {
       return NextResponse.json({ error: 'Supplier not found' }, { status: 404 })
     }
 
-    const { id } = await context.params
+    const { id } = await params
 
     const product = await prisma.product.findUnique({
       where: { id }
