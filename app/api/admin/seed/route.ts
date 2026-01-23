@@ -11,10 +11,24 @@ async function handleSeed(request: Request) {
     const { searchParams } = new URL(request.url)
     const secret = searchParams.get('secret')
     
-    // Check secret token
-    if (secret !== process.env.SEED_SECRET) {
+    // Check secret token - this endpoint bypasses authentication
+    if (!process.env.SEED_SECRET) {
       return NextResponse.json(
-        { error: 'Unauthorized. Add ?secret=YOUR_SEED_SECRET to the URL' },
+        { 
+          error: 'SEED_SECRET not configured',
+          message: 'Please add SEED_SECRET to your Vercel environment variables'
+        },
+        { status: 500 }
+      )
+    }
+    
+    if (!secret || secret !== process.env.SEED_SECRET) {
+      return NextResponse.json(
+        { 
+          error: 'Unauthorized',
+          message: 'Invalid or missing secret parameter',
+          hint: 'Add ?secret=YOUR_SEED_SECRET to the URL. Make sure SEED_SECRET is set in Vercel environment variables.'
+        },
         { status: 401 }
       )
     }
