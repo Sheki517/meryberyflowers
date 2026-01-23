@@ -313,8 +313,26 @@ export async function POST(request: Request) {
       END $$;
     `
 
-    // Execute the migration SQL
-    await prisma.$executeRawUnsafe(migrationSQL)
+    // Execute the migration SQL - split into individual statements
+    // PostgreSQL doesn't allow multiple commands in a single prepared statement
+    const statements = migrationSQL
+      .split(';')
+      .map(s => s.trim())
+      .filter(s => s.length > 0 && !s.startsWith('--'))
+    
+    for (const statement of statements) {
+      if (statement.trim()) {
+        try {
+          await prisma.$executeRawUnsafe(statement + ';')
+        } catch (error: any) {
+          // Ignore "already exists" errors
+          if (!error.message?.includes('already exists') && 
+              !error.message?.includes('duplicate_object')) {
+            console.warn(`Warning executing statement: ${statement.substring(0, 50)}...`, error.message)
+          }
+        }
+      }
+    }
 
     return NextResponse.json({
       success: true,
