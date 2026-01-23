@@ -26,7 +26,8 @@ function LoginForm() {
     // Handle OAuth errors
     const errorParam = searchParams.get('error')
     if (errorParam === 'google') {
-      setError('Google sign-in failed. Please check that the redirect URI in Google Cloud Console matches: http://localhost:3000/api/auth/callback/google')
+      const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://meryberyflowers.vercel.app'
+      setError(`Google sign-in failed. Please check that the redirect URI in Google Cloud Console matches: ${baseUrl}/api/auth/callback/google`)
     } else if (errorParam) {
       setError(`Authentication error: ${errorParam}`)
     }

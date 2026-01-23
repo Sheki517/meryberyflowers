@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { useSession } from 'next-auth/react'
 import Navigation from './components/Navigation'
 import Footer from './components/Footer'
 
@@ -16,9 +17,18 @@ interface Product {
 }
 
 export default function Home() {
+  const { data: session, status } = useSession()
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([])
+  const [showRoleSelection, setShowRoleSelection] = useState(false)
 
   useEffect(() => {
+    // Show role selection for unauthenticated users
+    if (status === 'unauthenticated') {
+      setShowRoleSelection(true)
+    } else {
+      setShowRoleSelection(false)
+    }
+
     fetch('/api/products')
       .then(res => {
         if (!res.ok) {
@@ -40,8 +50,80 @@ export default function Home() {
         console.error('Error fetching featured products:', err)
         setFeaturedProducts([])
       })
-  }, [])
+  }, [status])
 
+  // Role Selection Modal
+  if (showRoleSelection && status === 'unauthenticated') {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-pink-50 to-white">
+        <Navigation />
+        
+        {/* Role Selection Modal */}
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full p-8 relative">
+            <button
+              onClick={() => setShowRoleSelection(false)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl font-bold"
+            >
+              ×
+            </button>
+            
+            <div className="text-center mb-8">
+              <div className="text-6xl mb-4">🌹</div>
+              <h2 className="text-3xl font-bold text-gray-900 mb-2">Welcome to Merybery Flowers</h2>
+              <p className="text-lg text-gray-700">Please select your role to continue</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* Buyer Option */}
+              <Link
+                href="/products"
+                onClick={() => setShowRoleSelection(false)}
+                className="p-6 rounded-xl border-2 border-pink-200 bg-gradient-to-br from-pink-50 to-white hover:border-pink-400 hover:shadow-lg transition-all transform hover:-translate-y-1 text-center group"
+              >
+                <div className="text-5xl mb-4">🛒</div>
+                <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-pink-600">Buyer</h3>
+                <p className="text-gray-700 text-sm mb-4">Browse and purchase flowers without an account</p>
+                <div className="text-pink-600 font-semibold">Continue as Guest →</div>
+              </Link>
+
+              {/* Supplier Option */}
+              <Link
+                href="/login"
+                onClick={() => setShowRoleSelection(false)}
+                className="p-6 rounded-xl border-2 border-pink-200 bg-gradient-to-br from-pink-50 to-white hover:border-pink-400 hover:shadow-lg transition-all transform hover:-translate-y-1 text-center group"
+              >
+                <div className="text-5xl mb-4">🌺</div>
+                <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-pink-600">Supplier</h3>
+                <p className="text-gray-700 text-sm mb-4">Sell your flowers and manage inventory</p>
+                <div className="text-pink-600 font-semibold">Login Required →</div>
+              </Link>
+
+              {/* Admin Option */}
+              <Link
+                href="/login"
+                onClick={() => setShowRoleSelection(false)}
+                className="p-6 rounded-xl border-2 border-pink-200 bg-gradient-to-br from-pink-50 to-white hover:border-pink-400 hover:shadow-lg transition-all transform hover:-translate-y-1 text-center group"
+              >
+                <div className="text-5xl mb-4">👑</div>
+                <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-pink-600">Admin</h3>
+                <p className="text-gray-700 text-sm mb-4">Manage platform, suppliers, and orders</p>
+                <div className="text-pink-600 font-semibold">Login Required →</div>
+              </Link>
+            </div>
+
+            <div className="mt-6 text-center text-sm text-gray-600">
+              <p>Buyers can browse without an account • Suppliers and Admins must login</p>
+            </div>
+          </div>
+        </div>
+
+        <Footer />
+      </div>
+    )
+  }
+
+  // Normal home page for authenticated users or after closing modal
   return (
     <div className="min-h-screen bg-gradient-to-b from-pink-50 to-white">
       <Navigation />
