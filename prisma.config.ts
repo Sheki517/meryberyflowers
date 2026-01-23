@@ -10,6 +10,8 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   engine: "classic",
+  // Note: For local SQLite development, temporarily change schema.prisma provider to "sqlite"
+  // For production PostgreSQL, keep provider as "postgresql"
   datasource: {
     url: env("DATABASE_URL") || "file:./dev.db",
   },
