@@ -310,19 +310,23 @@ export async function POST(request: Request) {
     // PostgreSQL doesn't allow multiple commands in a single prepared statement
     // IMPORTANT: Execute in order - tables first, then indexes, then constraints
     
-    // Split by semicolon, but preserve multi-line statements
-    const rawStatements = migrationSQL
+    // Split by semicolon, but need to be careful with multi-line statements
+    // First, remove comments
+    const cleanedSQL = migrationSQL
+      .replace(/--.*$/gm, '') // Remove inline comments
+      .replace(/\/\*[\s\S]*?\*\//g, '') // Remove block comments
+      .trim()
+    
+    // Split by semicolon - each statement should end with ;
+    const rawStatements = cleanedSQL
       .split(';')
       .map(s => s.trim())
       .filter(s => {
         const trimmed = s.trim()
         return trimmed.length > 0 && 
                !trimmed.startsWith('--') && 
-               !trimmed.startsWith('/*') &&
                !trimmed.includes('DO $$')
       })
-      .map(s => s.replace(/--.*$/gm, '').trim()) // Remove inline comments
-      .filter(s => s.length > 0)
     
     console.log(`📋 Found ${rawStatements.length} raw SQL statements after splitting`)
     
@@ -333,21 +337,31 @@ export async function POST(request: Request) {
     const unclassifiedStatements: string[] = []
     
     for (const stmt of rawStatements) {
-      const upper = stmt.toUpperCase().trim()
+      const trimmed = stmt.trim()
+      if (!trimmed) continue
+      
+      const upper = trimmed.toUpperCase()
       if (upper.startsWith('CREATE TABLE')) {
-        createTableStatements.push(stmt)
+        createTableStatements.push(trimmed)
       } else if (upper.startsWith('CREATE UNIQUE INDEX') || upper.startsWith('CREATE INDEX')) {
-        createIndexStatements.push(stmt)
+        createIndexStatements.push(trimmed)
       } else if (upper.startsWith('ALTER TABLE')) {
-        alterTableStatements.push(stmt)
+        alterTableStatements.push(trimmed)
       } else {
         // Log unclassified statements for debugging
-        unclassifiedStatements.push(stmt.substring(0, 50))
+        unclassifiedStatements.push(trimmed.substring(0, 50))
       }
     }
     
+    console.log(`📊 Categorized: ${createTableStatements.length} tables, ${createIndexStatements.length} indexes, ${alterTableStatements.length} constraints`)
+    
     if (unclassifiedStatements.length > 0) {
       console.log(`⚠️ Found ${unclassifiedStatements.length} unclassified statements:`, unclassifiedStatements.slice(0, 3))
+    }
+    
+    if (createTableStatements.length === 0) {
+      console.error('❌ CRITICAL: No CREATE TABLE statements found!')
+      console.error('   Sample raw statements:', rawStatements.slice(0, 5).map(s => s.substring(0, 80)))
     }
     
     // Execute in correct order: tables first, then indexes, then constraints
