@@ -141,27 +141,11 @@ export default function ManageProductsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {products.map((product) => (
                 <div key={product.id} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all">
-                  <img
-                    src={product.imageUrl || getCuratedFlowerImage(product.category, product.name)}
-                    alt={product.name}
-                    className="w-full h-48 object-cover"
-                    onError={(e) => {
-                      const target = e.currentTarget
-                      const fallbackUrl = getCuratedFlowerImage(product.category, product.name)
-                      if (target.src !== fallbackUrl) {
-                        target.src = fallbackUrl
-                      } else {
-                        target.style.display = 'none'
-                        const parent = target.parentElement
-                        if (parent && !parent.querySelector('span.fallback-emoji')) {
-                          const fallback = document.createElement('span')
-                          fallback.className = 'text-6xl fallback-emoji'
-                          fallback.textContent = product.category ? getFlowerEmoji(product.category, product.name) : '🌺'
-                          parent.appendChild(fallback)
-                        }
-                      }
-                    }}
-                  />
+                  <div className="w-full h-48 flex items-center justify-center bg-gradient-to-br from-pink-50 to-rose-100">
+                    <span className="text-6xl">
+                      {product.category ? getFlowerEmoji(product.category, product.name) : '🌺'}
+                    </span>
+                  </div>
                   <div className="p-6">
                     <div className="flex items-start justify-between mb-2">
                       <h3 className="text-xl font-bold text-gray-900 line-clamp-1">{product.name}</h3>

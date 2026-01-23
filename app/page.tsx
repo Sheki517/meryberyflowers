@@ -228,29 +228,11 @@ export default function Home() {
                   className="group relative bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-3 overflow-hidden border border-gray-100"
                   style={{ animationDelay: `${index * 100}ms` }}
                 >
-                  {/* Image Container with Gradient Overlay */}
-                  <div className="relative h-80 bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 overflow-hidden">
-                    <img 
-                      src={product.imageUrl || getCuratedFlowerImage(product.category, product.name)} 
-                      alt={product.name} 
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                      onError={(e) => {
-                        const target = e.currentTarget
-                        const fallbackUrl = getCuratedFlowerImage(product.category, product.name)
-                        if (target.src !== fallbackUrl) {
-                          target.src = fallbackUrl
-                        } else {
-                          target.style.display = 'none'
-                          const parent = target.parentElement
-                          if (parent && !parent.querySelector('span.fallback-emoji')) {
-                            const fallback = document.createElement('span')
-                            fallback.className = 'text-9xl fallback-emoji opacity-60'
-                            fallback.textContent = getFlowerEmoji(product.category, product.name)
-                            parent.appendChild(fallback)
-                          }
-                        }
-                      }}
-                    />
+                  {/* Emoji Image Container with Gradient Overlay */}
+                  <div className="relative h-80 bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 overflow-hidden flex items-center justify-center">
+                    <span className="text-9xl opacity-80">
+                      {getFlowerEmoji(product.category, product.name)}
+                    </span>
                     <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                     {/* Category Badge */}
                     {product.category && (

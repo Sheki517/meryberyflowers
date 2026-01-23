@@ -175,27 +175,11 @@ export default function InventoryPage() {
                       <tr key={product.id} className="hover:bg-gray-50">
                         <td className="px-6 py-4">
                           <div className="flex items-center">
-                            <img
-                              src={product.imageUrl || getCuratedFlowerImage(product.category, product.name)}
-                              alt={product.name}
-                              className="w-12 h-12 object-cover rounded-lg mr-4"
-                              onError={(e) => {
-                                const target = e.currentTarget
-                                const fallbackUrl = getCuratedFlowerImage(product.category, product.name)
-                                if (target.src !== fallbackUrl) {
-                                  target.src = fallbackUrl
-                                } else {
-                                  target.style.display = 'none'
-                                  const parent = target.parentElement
-                                  if (parent && !parent.querySelector('span.fallback-emoji')) {
-                                    const fallback = document.createElement('span')
-                                    fallback.className = 'text-2xl fallback-emoji'
-                                    fallback.textContent = product.category ? getFlowerEmoji(product.category, product.name) : '🌺'
-                                    parent.appendChild(fallback)
-                                  }
-                                }
-                              }}
-                            />
+                            <div className="w-12 h-12 rounded-lg mr-4 flex items-center justify-center bg-gradient-to-br from-pink-50 to-rose-100">
+                              <span className="text-2xl">
+                                {product.category ? getFlowerEmoji(product.category, product.name) : '🌺'}
+                              </span>
+                            </div>
                             <span className="font-semibold text-gray-900">{product.name}</span>
                           </div>
                         </td>

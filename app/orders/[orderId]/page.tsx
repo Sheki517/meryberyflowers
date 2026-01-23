@@ -201,27 +201,13 @@ export default function OrderDetailPage() {
               <div className="space-y-4">
                 {order.orderItems.map((item: any) => (
                   <div key={item.id} className="flex items-center gap-4 pb-4 border-b border-gray-200 last:border-0">
-                    <img
-                      src={item.product?.imageUrl || getCuratedFlowerImage(item.product?.category, item.product?.name)} 
-                      alt={item.product?.name || 'Product'}
-                      className="w-20 h-20 object-cover rounded-lg"
-                      onError={(e) => {
-                        const target = e.currentTarget
-                        const fallbackUrl = getCuratedFlowerImage(item.product?.category, item.product?.name)
-                        if (target.src !== fallbackUrl) {
-                          target.src = fallbackUrl
-                        } else {
-                          target.style.display = 'none'
-                          const parent = target.parentElement
-                          if (parent && !parent.querySelector('span.fallback-emoji')) {
-                            const fallback = document.createElement('span')
-                            fallback.className = 'text-2xl fallback-emoji'
-                            fallback.textContent = item.product?.category ? getFlowerEmoji(item.product.category, item.product.name) : '🌺'
-                            parent.appendChild(fallback)
-                          }
-                        }
-                      }}
-                    />
+                    <div className="w-20 h-20 rounded-lg flex items-center justify-center bg-gradient-to-br from-pink-100 to-rose-100">
+                      <span className="text-3xl">
+                        {item.product?.category
+                          ? getFlowerEmoji(item.product.category, item.product.name)
+                          : '🌺'}
+                      </span>
+                    </div>
                     <div className="flex-1">
                       <h3 className="font-semibold text-gray-900 text-lg">{item.product?.name || 'Product'}</h3>
                       <p className="text-sm text-gray-900 font-medium">Quantity: {item.quantity}</p>
