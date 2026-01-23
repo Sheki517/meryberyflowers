@@ -53,6 +53,8 @@ export default function Home() {
     }
   }, [showRoleSelection])
 
+  // Fetch featured products
+  useEffect(() => {
     fetch('/api/products')
       .then(async res => {
         if (!res.ok) {
