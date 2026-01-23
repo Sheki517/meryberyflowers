@@ -38,16 +38,21 @@ export async function POST(request: Request) {
     // we'll use $executeRaw to run the migration SQL
     
     // First, check if tables exist by trying to query them
+    let tablesExist = false
     try {
       await prisma.$queryRaw`SELECT 1 FROM "User" LIMIT 1`
+      tablesExist = true
+    } catch (error: any) {
+      // Tables don't exist, we need to create them
+      console.log('Tables do not exist, creating schema...')
+    }
+
+    if (tablesExist) {
       return NextResponse.json({
         success: true,
         message: 'Database tables already exist. You can proceed with seeding.',
         tablesExist: true
       })
-    } catch (error: any) {
-      // Tables don't exist, we need to create them
-      console.log('Tables do not exist, creating schema...')
     }
 
     // Create enums first (with error handling)
@@ -285,24 +290,51 @@ export async function POST(request: Request) {
       }
     }
 
-    // Verify tables were created
+    // Verify tables were created by checking User table
     try {
-      const userTable = await prisma.$queryRaw`SELECT 1 FROM "User" LIMIT 1`
-      return NextResponse.json({
-        success: true,
-        message: 'Database migration completed successfully! All tables created.',
-        nextStep: 'Now you can run the seed endpoint to populate data.',
-        warnings: errors.length > 0 ? errors : undefined
-      })
+      await prisma.$queryRaw`SELECT 1 FROM "User" LIMIT 1`
+      console.log('✅ User table verified')
     } catch (error: any) {
+      console.error('❌ User table verification failed:', error.message)
       return NextResponse.json({
         success: false,
-        error: 'Migration completed but tables verification failed',
+        error: 'Migration completed but User table verification failed',
         message: error.message,
-        details: 'Tables may not have been created properly. Check database connection and permissions.',
+        details: 'The migration SQL may have failed silently. Check Vercel logs for detailed errors.',
+        executedStatements: statements.length,
+        errors: errors.length > 0 ? errors : ['No errors logged, but table not found']
+      }, { status: 500 })
+    }
+
+    // Try to verify a few more critical tables
+    const tableChecks = ['Supplier', 'Product', 'Order', 'Payment']
+    const missingTables: string[] = []
+    
+    for (const tableName of tableChecks) {
+      try {
+        await prisma.$queryRawUnsafe(`SELECT 1 FROM "${tableName}" LIMIT 1`)
+      } catch (error: any) {
+        missingTables.push(tableName)
+      }
+    }
+
+    if (missingTables.length > 0) {
+      return NextResponse.json({
+        success: false,
+        error: 'Some tables are missing',
+        missingTables,
+        message: 'Migration may have failed for some tables. Check database logs.',
         warnings: errors
       }, { status: 500 })
     }
+
+    return NextResponse.json({
+      success: true,
+      message: 'Database migration completed successfully! All tables created and verified.',
+      nextStep: 'Now you can run the seed endpoint to populate data.',
+      verifiedTables: ['User', ...tableChecks],
+      warnings: errors.length > 0 ? errors : undefined
+    })
   } catch (error: any) {
     console.error('❌ Error running migration:', error)
     return NextResponse.json(
