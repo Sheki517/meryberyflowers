@@ -460,7 +460,7 @@ export async function POST(request: Request) {
       nextStep: 'Now you can run the seed endpoint to populate data.',
       verifiedTables: existingTables,
       executedStatements: executedCount,
-      totalStatements: statements.length,
+      totalStatements: allStatements.length,
       warnings: errors.length > 0 ? errors.slice(0, 5) : undefined
     })
   } catch (error: any) {
