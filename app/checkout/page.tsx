@@ -384,7 +384,7 @@ export default function CheckoutPage() {
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="254712345678"
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent text-gray-900"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent text-gray-900 placeholder:text-gray-600 font-medium"
                     />
                     <p className="mt-2 text-xs text-gray-800 font-medium">
                       Enter your M-Pesa number in format: 254XXXXXXXXX
