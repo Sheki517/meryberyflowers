@@ -60,82 +60,103 @@ export default function Home() {
   // Role Selection Modal
   if (showRoleSelection && status === 'unauthenticated') {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-pink-50 to-white">
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-white">
         <Navigation />
         
         {/* Role Selection Modal */}
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full p-8 relative">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-5xl w-full p-10 md:p-12 relative border border-pink-100">
             <button
               onClick={() => setShowRoleSelection(false)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl font-bold"
+              className="absolute top-6 right-6 text-gray-500 hover:text-gray-900 text-3xl font-light w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
+              aria-label="Close"
             >
               ×
             </button>
             
-            <div className="text-center mb-8">
-              <div className="text-6xl mb-4">🌹</div>
-              <h2 className="text-3xl font-bold text-gray-900 mb-2">Welcome to Merybery Flowers</h2>
-              <p className="text-lg text-gray-700">Please select your role to continue</p>
+            <div className="text-center mb-10">
+              <div className="text-7xl mb-6 animate-bounce">🌹</div>
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-3 bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent">
+                Welcome to Merybery Flowers
+              </h2>
+              <p className="text-xl text-gray-800 font-medium">Please select your role to continue</p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-8">
               {/* Buyer Option */}
               <Link
                 href="/products"
                 onClick={() => {
-                  // Store role preference for future registration
                   if (typeof window !== 'undefined') {
                     sessionStorage.setItem('preferredRole', 'CUSTOMER')
                   }
                   setShowRoleSelection(false)
                 }}
-                className="p-6 rounded-xl border-2 border-pink-200 bg-gradient-to-br from-pink-50 to-white hover:border-pink-400 hover:shadow-lg transition-all transform hover:-translate-y-1 text-center group"
+                className="relative p-8 rounded-2xl border-2 border-pink-200 bg-gradient-to-br from-white to-pink-50 hover:border-pink-500 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 text-center group overflow-hidden"
               >
-                <div className="text-5xl mb-4">🛒</div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-pink-600">Buyer</h3>
-                <p className="text-gray-700 text-sm mb-4">Browse and purchase flowers without an account</p>
-                <div className="text-pink-600 font-semibold">Continue as Guest →</div>
+                <div className="absolute top-0 right-0 w-32 h-32 bg-pink-100 rounded-full -mr-16 -mt-16 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div className="relative z-10">
+                  <div className="text-6xl mb-5 transform group-hover:scale-110 transition-transform">🛒</div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-3 group-hover:text-pink-600 transition-colors">Buyer</h3>
+                  <p className="text-gray-800 text-base mb-6 font-medium leading-relaxed">Browse and purchase flowers without an account</p>
+                  <div className="inline-flex items-center gap-2 text-pink-600 font-bold text-lg group-hover:gap-3 transition-all">
+                    Continue as Guest
+                    <span className="text-xl">→</span>
+                  </div>
+                </div>
               </Link>
 
               {/* Supplier Option */}
               <Link
                 href="/register"
                 onClick={() => {
-                  // Store role preference for registration
                   if (typeof window !== 'undefined') {
                     sessionStorage.setItem('preferredRole', 'SUPPLIER')
                     sessionStorage.setItem('registrationRole', 'SUPPLIER')
                   }
                   setShowRoleSelection(false)
                 }}
-                className="p-6 rounded-xl border-2 border-pink-200 bg-gradient-to-br from-pink-50 to-white hover:border-pink-400 hover:shadow-lg transition-all transform hover:-translate-y-1 text-center group"
+                className="relative p-8 rounded-2xl border-2 border-rose-200 bg-gradient-to-br from-white to-rose-50 hover:border-rose-500 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 text-center group overflow-hidden"
               >
-                <div className="text-5xl mb-4">🌺</div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-pink-600">Supplier</h3>
-                <p className="text-gray-700 text-sm mb-4">Sell your flowers and manage inventory</p>
-                <div className="text-pink-600 font-semibold">Sign Up Required →</div>
+                <div className="absolute top-0 right-0 w-32 h-32 bg-rose-100 rounded-full -mr-16 -mt-16 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div className="relative z-10">
+                  <div className="text-6xl mb-5 transform group-hover:scale-110 transition-transform">🌺</div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-3 group-hover:text-rose-600 transition-colors">Supplier</h3>
+                  <p className="text-gray-800 text-base mb-6 font-medium leading-relaxed">Sell your flowers and manage inventory</p>
+                  <div className="inline-flex items-center gap-2 text-rose-600 font-bold text-lg group-hover:gap-3 transition-all">
+                    Sign Up Required
+                    <span className="text-xl">→</span>
+                  </div>
+                </div>
               </Link>
 
               {/* Admin Option */}
               <Link
                 href="/login"
                 onClick={() => {
-                  // Note: Admin role cannot be self-assigned for security
-                  // Admins must be assigned by existing admins
                   setShowRoleSelection(false)
                 }}
-                className="p-6 rounded-xl border-2 border-pink-200 bg-gradient-to-br from-pink-50 to-white hover:border-pink-400 hover:shadow-lg transition-all transform hover:-translate-y-1 text-center group"
+                className="relative p-8 rounded-2xl border-2 border-purple-200 bg-gradient-to-br from-white to-purple-50 hover:border-purple-500 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 text-center group overflow-hidden"
               >
-                <div className="text-5xl mb-4">👑</div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-pink-600">Admin</h3>
-                <p className="text-gray-700 text-sm mb-4">Manage platform, suppliers, and orders</p>
-                <div className="text-pink-600 font-semibold">Login Required →</div>
+                <div className="absolute top-0 right-0 w-32 h-32 bg-purple-100 rounded-full -mr-16 -mt-16 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div className="relative z-10">
+                  <div className="text-6xl mb-5 transform group-hover:scale-110 transition-transform">👑</div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-3 group-hover:text-purple-600 transition-colors">Admin</h3>
+                  <p className="text-gray-800 text-base mb-6 font-medium leading-relaxed">Manage platform, suppliers, and orders</p>
+                  <div className="inline-flex items-center gap-2 text-purple-600 font-bold text-lg group-hover:gap-3 transition-all">
+                    Login Required
+                    <span className="text-xl">→</span>
+                  </div>
+                </div>
               </Link>
             </div>
 
-            <div className="mt-6 text-center text-sm text-gray-600">
-              <p>Buyers can browse without an account • Suppliers and Admins must login</p>
+            <div className="mt-8 pt-6 border-t border-gray-200 text-center">
+              <p className="text-gray-700 text-base font-medium">
+                <span className="text-pink-600 font-semibold">Buyers</span> can browse without an account • 
+                <span className="text-rose-600 font-semibold"> Suppliers</span> and 
+                <span className="text-purple-600 font-semibold"> Admins</span> must login
+              </p>
             </div>
           </div>
         </div>
