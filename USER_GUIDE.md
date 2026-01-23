@@ -395,21 +395,79 @@ A: Yes! Go to "Manage Users", click edit on any user, and change their role.
 
 ---
 
-## 🔐 Login Credentials
+## 🔐 Test Login Credentials
 
-### Test Accounts (For Testing Only)
+Use these accounts to test the platform:
 
-**Admin:**
-- Email: `admin@example.com`
-- Password: `password123`
+### 👑 Admin Account
+**Email:** `admin@example.com`  
+**Password:** `password123`  
+**What you can do:** Manage everything - users, products, suppliers, orders, payments, and approve withdrawals
 
-**Supplier:**
-- Email: `kenyaflowers@example.com`
-- Password: `password123`
+---
 
-**Customer:**
-- Email: `customer@example.com`
-- Password: `password123`
+### 🌺 Supplier Accounts
+
+**Supplier 1 - Kenya Premium Flowers**
+- **Email:** `kenyaflowers@example.com`
+- **Password:** `password123`
+- **Company:** Kenya Premium Flowers
+
+**Supplier 2 - Dutch Tulip Farms**
+- **Email:** `tulipfarms@example.com`
+- **Password:** `password123`
+- **Company:** Dutch Tulip Farms
+
+**Supplier 3 - Thai Orchid Gardens**
+- **Email:** `thaiorchids@example.com`
+- **Password:** `password123`
+- **Company:** Thai Orchid Gardens
+
+**Supplier 4 - Colombian Rose Exports**
+- **Email:** `colombianroses@example.com`
+- **Password:** `password123`
+- **Company:** Colombian Rose Exports
+
+**What suppliers can do:** Add products, manage inventory, view orders, request withdrawals, check wallet balance
+
+---
+
+### 🛒 Customer Account
+
+**Email:** `customer@example.com`  
+**Password:** `password123`  
+**What you can do:** Browse products, add to cart, make purchases, view order history
+
+---
+
+### 🧪 Testing Scenarios
+
+**Test Buyer Flow:**
+1. Login as customer: `customer@example.com` / `password123`
+2. Browse products
+3. Add items to cart
+4. Complete checkout with PayPal or M-Pesa
+
+**Test Supplier Flow:**
+1. Login as supplier: `kenyaflowers@example.com` / `password123`
+2. View dashboard and wallet balance
+3. Add a new product
+4. Request withdrawal (admin needs to approve)
+
+**Test Admin Flow:**
+1. Login as admin: `admin@example.com` / `password123`
+2. View dashboard statistics
+3. Go to "Manage Suppliers"
+4. Add money to a supplier's wallet
+5. Go to "Withdrawal Requests"
+6. Approve a withdrawal request
+
+**Test Complete Order Flow:**
+1. Login as customer and make a purchase
+2. Login as admin and view the order
+3. Update order status (Pending → Confirmed → Shipped → Delivered)
+4. Check payment in "Manage Payments"
+5. See commission (20%) in dashboard
 
 ---
 
