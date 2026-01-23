@@ -1,8 +1,8 @@
 import "dotenv/config"
 import bcrypt from 'bcryptjs'
 import path from 'path'
-// Use the generated Prisma client entry point
-import { PrismaClient } from '../app/generated/prisma/client'
+// Use the standard Prisma client import
+import { PrismaClient } from '@prisma/client'
 
 const dbPath = path.join(process.cwd(), 'prisma', 'dev.db')
 const prisma = new PrismaClient({
