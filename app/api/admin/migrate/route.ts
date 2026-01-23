@@ -435,7 +435,7 @@ export async function POST(request: Request) {
         message: `The following critical tables are missing: ${missingCritical.join(', ')}`,
         details: 'The migration SQL may not have executed properly. Check Vercel function logs.',
         executedStatements: executedCount,
-        totalStatements: statements.length,
+        totalStatements: allStatements.length,
         existingTables,
         missingTables,
         errors: errors.length > 0 ? errors.slice(0, 10) : ['No errors logged, but tables not found'],
