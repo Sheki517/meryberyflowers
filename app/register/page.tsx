@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -18,6 +18,18 @@ export default function RegisterPage() {
   })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+
+  // Check for preferred role from home page selection
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const preferredRole = sessionStorage.getItem('preferredRole') || sessionStorage.getItem('registrationRole')
+      if (preferredRole === 'SUPPLIER' || preferredRole === 'CUSTOMER') {
+        setFormData(prev => ({ ...prev, role: preferredRole as 'CUSTOMER' | 'SUPPLIER' }))
+        // Keep registrationRole for Google OAuth flow, but clear preferredRole
+        sessionStorage.removeItem('preferredRole')
+      }
+    }
+  }, [])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({

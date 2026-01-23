@@ -83,7 +83,13 @@ export default function Home() {
               {/* Buyer Option */}
               <Link
                 href="/products"
-                onClick={() => setShowRoleSelection(false)}
+                onClick={() => {
+                  // Store role preference for future registration
+                  if (typeof window !== 'undefined') {
+                    sessionStorage.setItem('preferredRole', 'CUSTOMER')
+                  }
+                  setShowRoleSelection(false)
+                }}
                 className="p-6 rounded-xl border-2 border-pink-200 bg-gradient-to-br from-pink-50 to-white hover:border-pink-400 hover:shadow-lg transition-all transform hover:-translate-y-1 text-center group"
               >
                 <div className="text-5xl mb-4">🛒</div>
@@ -94,20 +100,31 @@ export default function Home() {
 
               {/* Supplier Option */}
               <Link
-                href="/login"
-                onClick={() => setShowRoleSelection(false)}
+                href="/register"
+                onClick={() => {
+                  // Store role preference for registration
+                  if (typeof window !== 'undefined') {
+                    sessionStorage.setItem('preferredRole', 'SUPPLIER')
+                    sessionStorage.setItem('registrationRole', 'SUPPLIER')
+                  }
+                  setShowRoleSelection(false)
+                }}
                 className="p-6 rounded-xl border-2 border-pink-200 bg-gradient-to-br from-pink-50 to-white hover:border-pink-400 hover:shadow-lg transition-all transform hover:-translate-y-1 text-center group"
               >
                 <div className="text-5xl mb-4">🌺</div>
                 <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-pink-600">Supplier</h3>
                 <p className="text-gray-700 text-sm mb-4">Sell your flowers and manage inventory</p>
-                <div className="text-pink-600 font-semibold">Login Required →</div>
+                <div className="text-pink-600 font-semibold">Sign Up Required →</div>
               </Link>
 
               {/* Admin Option */}
               <Link
                 href="/login"
-                onClick={() => setShowRoleSelection(false)}
+                onClick={() => {
+                  // Note: Admin role cannot be self-assigned for security
+                  // Admins must be assigned by existing admins
+                  setShowRoleSelection(false)
+                }}
                 className="p-6 rounded-xl border-2 border-pink-200 bg-gradient-to-br from-pink-50 to-white hover:border-pink-400 hover:shadow-lg transition-all transform hover:-translate-y-1 text-center group"
               >
                 <div className="text-5xl mb-4">👑</div>
