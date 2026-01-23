@@ -90,7 +90,7 @@ export default function RegisterPage() {
             <div className="text-center mb-8">
               <div className="text-5xl mb-4">🌹</div>
               <h1 className="text-3xl font-bold text-gray-900 mb-2">Create Account</h1>
-              <p className="text-gray-600">Join Merybery Flowers today</p>
+              <p className="text-gray-800 font-medium">Join Merybery Flowers today</p>
             </div>
 
             {/* Google Sign Up Button */}
@@ -105,7 +105,7 @@ export default function RegisterPage() {
                 // Redirect to callback page to handle role assignment
                 signIn('google', { callbackUrl: '/auth/callback' })
               }}
-              className="w-full flex items-center justify-center gap-3 bg-white border-2 border-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-50 transition-colors font-semibold text-lg shadow-sm"
+              className="w-full flex items-center justify-center gap-3 bg-white border-2 border-gray-300 text-gray-900 font-medium py-3 rounded-lg hover:bg-gray-50 transition-colors font-semibold text-lg shadow-sm"
             >
               <svg className="w-5 h-5" viewBox="0 0 24 24">
                 <path
@@ -133,7 +133,7 @@ export default function RegisterPage() {
                 <div className="w-full border-t border-gray-300"></div>
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-700 font-medium">Or create account with email</span>
+                <span className="px-2 bg-white text-gray-900 font-medium">Or create account with email</span>
               </div>
             </div>
 
@@ -146,7 +146,7 @@ export default function RegisterPage() {
 
               {/* Role Selection */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">
+                <label className="block text-sm font-medium text-gray-900 font-medium mb-3">
                   I am a:
                 </label>
                 <div className="grid grid-cols-2 gap-4">
@@ -156,7 +156,7 @@ export default function RegisterPage() {
                     className={`p-4 rounded-lg border-2 transition-all ${
                       formData.role === 'CUSTOMER'
                         ? 'border-pink-600 bg-pink-50 text-pink-700'
-                        : 'border-gray-300 bg-white text-gray-700 hover:border-pink-300'
+                        : 'border-gray-300 bg-white text-gray-900 font-medium hover:border-pink-300'
                     }`}
                   >
                     <div className="text-2xl mb-2">🛒</div>
@@ -169,7 +169,7 @@ export default function RegisterPage() {
                     className={`p-4 rounded-lg border-2 transition-all ${
                       formData.role === 'SUPPLIER'
                         ? 'border-pink-600 bg-pink-50 text-pink-700'
-                        : 'border-gray-300 bg-white text-gray-700 hover:border-pink-300'
+                        : 'border-gray-300 bg-white text-gray-900 font-medium hover:border-pink-300'
                     }`}
                   >
                     <div className="text-2xl mb-2">🌺</div>
@@ -180,7 +180,7 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="name" className="block text-sm font-medium text-gray-900 font-medium mb-2">
                   Full Name
                 </label>
                 <input
@@ -196,7 +196,7 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="email" className="block text-sm font-medium text-gray-900 font-medium mb-2">
                   Email Address
                 </label>
                 <input
@@ -212,7 +212,7 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="password" className="block text-sm font-medium text-gray-900 font-medium mb-2">
                   Password
                 </label>
                 <input
@@ -229,7 +229,7 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-900 font-medium mb-2">
                   Confirm Password
                 </label>
                 <input
@@ -269,7 +269,7 @@ export default function RegisterPage() {
                   <div className="w-full border-t border-gray-300"></div>
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-white text-gray-700 font-medium">Already have an account?</span>
+                  <span className="px-2 bg-white text-gray-900 font-medium">Already have an account?</span>
                 </div>
               </div>
 

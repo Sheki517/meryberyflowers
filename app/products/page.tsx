@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from 'react'
 import Navigation from '../components/Navigation'
 import Footer from '../components/Footer'
 import { useCart } from '../context/CartContext'
+import { getFlowerEmoji } from '../lib/flowerEmoji'
 
 interface Product {
   id: string
@@ -95,7 +96,7 @@ export default function ProductsPage() {
         <div className="flex items-center justify-center min-h-[60vh]">
           <div className="text-center">
             <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-pink-600 mb-4"></div>
-            <p className="text-gray-600 text-lg">Loading beautiful flowers...</p>
+            <p className="text-gray-800 font-medium text-lg">Loading beautiful flowers...</p>
           </div>
         </div>
         <Footer />
@@ -129,7 +130,7 @@ export default function ProductsPage() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent text-gray-900 placeholder-gray-400"
                 />
-                <svg className="absolute left-3 top-3.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="absolute left-3 top-3.5 h-5 w-5 text-gray-800 font-medium" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </div>
@@ -195,12 +196,40 @@ export default function ProductsPage() {
                   key={product.id}
                   className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all transform hover:-translate-y-2 overflow-hidden group"
                 >
-                  <div className="h-64 bg-gradient-to-br from-pink-100 to-rose-100 flex items-center justify-center text-8xl group-hover:scale-110 transition-transform relative overflow-hidden">
-                    {product.imageUrl || '🌹'}
-                    {product.stockQuantity === 0 && (
-                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                        <span className="bg-red-500 text-white px-4 py-2 rounded-lg font-semibold">Out of Stock</span>
-                      </div>
+                  <div className="h-64 bg-gradient-to-br from-pink-100 to-rose-100 flex items-center justify-center overflow-hidden relative group-hover:scale-110 transition-transform">
+                    {product.imageUrl && (product.imageUrl.startsWith('http') || product.imageUrl.startsWith('/')) ? (
+                      <>
+                        <img 
+                          src={product.imageUrl} 
+                          alt={product.name} 
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            const target = e.currentTarget
+                            target.style.display = 'none'
+                            const parent = target.parentElement
+                            if (parent && !parent.querySelector('span.fallback-emoji')) {
+                              const fallback = document.createElement('span')
+                              fallback.className = 'text-8xl fallback-emoji'
+                              fallback.textContent = getFlowerEmoji(product.category, product.name)
+                              parent.appendChild(fallback)
+                            }
+                          }}
+                        />
+                        {product.stockQuantity === 0 && (
+                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
+                            <span className="bg-red-500 text-white px-4 py-2 rounded-lg font-semibold">Out of Stock</span>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <span className="text-8xl">{getFlowerEmoji(product.category, product.name)}</span>
+                        {product.stockQuantity === 0 && (
+                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
+                            <span className="bg-red-500 text-white px-4 py-2 rounded-lg font-semibold">Out of Stock</span>
+                          </div>
+                        )}
+                      </>
                     )}
                   </div>
                   <div className="p-6">
@@ -217,12 +246,12 @@ export default function ProductsPage() {
                     <p className="text-gray-800 mb-4 line-clamp-2 text-sm leading-relaxed">{product.description}</p>
                     
                     <div className="space-y-2 mb-4">
-                      <div className="flex items-center text-sm text-gray-700">
+                      <div className="flex items-center text-sm text-gray-900 font-medium">
                         <span className="mr-2">🏢</span>
                         <span className="truncate font-medium">{product.supplier.companyName}</span>
                       </div>
                       {product.originCountry && (
-                        <div className="flex items-center text-sm text-gray-700">
+                        <div className="flex items-center text-sm text-gray-900 font-medium">
                           <span className="mr-2">📍</span>
                           <span className="font-medium">{product.originCountry}</span>
                         </div>
@@ -248,6 +277,7 @@ export default function ProductsPage() {
                             price: product.price,
                             currency: product.currency,
                             imageUrl: product.imageUrl,
+                            category: product.category,
                             stockQuantity: product.stockQuantity,
                           })
                           setTimeout(() => setAddingToCart(null), 500)
@@ -255,7 +285,7 @@ export default function ProductsPage() {
                         className={`px-6 py-2 rounded-lg font-semibold transition-all ${
                           product.stockQuantity > 0
                             ? 'bg-pink-600 text-white hover:bg-pink-700 shadow-md hover:shadow-lg disabled:opacity-50'
-                            : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                            : 'bg-gray-300 text-gray-800 font-medium cursor-not-allowed'
                         }`}
                       >
                         {addingToCart === product.id ? 'Added!' : 'Add to Cart'}

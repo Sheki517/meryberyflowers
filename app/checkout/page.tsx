@@ -280,7 +280,7 @@ export default function CheckoutPage() {
                         value={guestName}
                         onChange={(e) => setGuestName(e.target.value)}
                         required
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors text-gray-900 placeholder:text-gray-500"
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors text-gray-900 placeholder:text-gray-800 font-medium"
                         placeholder="John Doe"
                       />
                     </div>
@@ -295,7 +295,7 @@ export default function CheckoutPage() {
                         value={guestEmail}
                         onChange={(e) => setGuestEmail(e.target.value)}
                         required
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors text-gray-900 placeholder:text-gray-500"
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors text-gray-900 placeholder:text-gray-800 font-medium"
                         placeholder="your@email.com"
                       />
                     </div>
@@ -324,7 +324,7 @@ export default function CheckoutPage() {
                         <div className="text-3xl">💳</div>
                         <div>
                           <h3 className="text-lg font-bold text-gray-900">PayPal</h3>
-                          <p className="text-sm text-gray-700">Pay securely with PayPal</p>
+                          <p className="text-sm text-gray-900 font-medium">Pay securely with PayPal</p>
                         </div>
                       </div>
                       <div
@@ -355,7 +355,7 @@ export default function CheckoutPage() {
                         <div className="text-3xl">📱</div>
                         <div>
                           <h3 className="text-lg font-bold text-gray-900">M-Pesa</h3>
-                          <p className="text-sm text-gray-700">Pay with M-Pesa mobile money</p>
+                          <p className="text-sm text-gray-900 font-medium">Pay with M-Pesa mobile money</p>
                         </div>
                       </div>
                       <div
@@ -386,7 +386,7 @@ export default function CheckoutPage() {
                       placeholder="254712345678"
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent text-gray-900"
                     />
-                    <p className="mt-2 text-xs text-gray-600">
+                    <p className="mt-2 text-xs text-gray-800 font-medium">
                       Enter your M-Pesa number in format: 254XXXXXXXXX
                     </p>
                   </div>
@@ -472,7 +472,7 @@ export default function CheckoutPage() {
                   disabled={processing || !paymentMethod}
                   className={`w-full py-4 rounded-lg font-semibold text-lg transition-all ${
                     processing || !paymentMethod
-                      ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                      ? 'bg-gray-300 text-gray-800 font-medium cursor-not-allowed'
                       : 'bg-gradient-to-r from-pink-600 to-rose-500 text-white hover:from-pink-700 hover:to-rose-600 shadow-lg hover:shadow-xl'
                   }`}
                 >

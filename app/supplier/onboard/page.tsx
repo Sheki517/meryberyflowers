@@ -95,7 +95,7 @@ export default function SupplierOnboardPage() {
             <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
               <div className="text-6xl mb-4">✅</div>
               <h1 className="text-3xl font-bold text-gray-900 mb-4">Profile Created!</h1>
-              <p className="text-gray-700 mb-6">
+              <p className="text-gray-900 font-medium mb-6">
                 Your supplier profile has been created successfully. {!session && 'Please log in to continue.'}
               </p>
               {!session && (
@@ -138,7 +138,7 @@ export default function SupplierOnboardPage() {
               )}
 
               <div>
-                <label htmlFor="companyName" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="companyName" className="block text-sm font-medium text-gray-900 font-medium mb-2">
                   Company Name <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -148,13 +148,13 @@ export default function SupplierOnboardPage() {
                   value={formData.companyName}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors text-gray-900 placeholder:text-gray-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors text-gray-900 placeholder:text-gray-800 font-medium"
                   placeholder="Your Company Name"
                 />
               </div>
 
               <div>
-                <label htmlFor="contactEmail" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="contactEmail" className="block text-sm font-medium text-gray-900 font-medium mb-2">
                   Contact Email <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -165,13 +165,13 @@ export default function SupplierOnboardPage() {
                   onChange={handleChange}
                   required
                   disabled={!!email || !!session?.user?.email}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors disabled:bg-gray-100 text-gray-900 placeholder:text-gray-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors disabled:bg-gray-100 text-gray-900 placeholder:text-gray-800 font-medium"
                   placeholder="contact@company.com"
                 />
               </div>
 
               <div>
-                <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="phone" className="block text-sm font-medium text-gray-900 font-medium mb-2">
                   Phone Number
                 </label>
                 <input
@@ -180,13 +180,13 @@ export default function SupplierOnboardPage() {
                   type="tel"
                   value={formData.phone}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors text-gray-900 placeholder:text-gray-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors text-gray-900 placeholder:text-gray-800 font-medium"
                   placeholder="+1234567890"
                 />
               </div>
 
               <div>
-                <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="address" className="block text-sm font-medium text-gray-900 font-medium mb-2">
                   Business Address <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -196,13 +196,13 @@ export default function SupplierOnboardPage() {
                   value={formData.address}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors text-gray-900 placeholder:text-gray-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors text-gray-900 placeholder:text-gray-800 font-medium"
                   placeholder="123 Main St, City, State"
                 />
               </div>
 
               <div>
-                <label htmlFor="country" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="country" className="block text-sm font-medium text-gray-900 font-medium mb-2">
                   Country <span className="text-red-500">*</span>
                 </label>
                 <select
@@ -213,7 +213,7 @@ export default function SupplierOnboardPage() {
                   required
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors text-gray-900"
                 >
-                  <option value="" className="text-gray-500">Select a country</option>
+                  <option value="" className="text-gray-800 font-medium">Select a country</option>
                   <option value="Kenya">Kenya</option>
                   <option value="Ethiopia">Ethiopia</option>
                   <option value="Netherlands">Netherlands</option>

@@ -75,7 +75,7 @@ export default function Navigation() {
                 >
                   Orders
                 </Link>
-                <span className="text-gray-700 font-medium">
+                <span className="text-gray-900 font-medium">
                   {session.user?.name || session.user?.email}
                 </span>
                 <button
@@ -185,7 +185,7 @@ export default function Navigation() {
                   >
                     Orders
                   </Link>
-                  <span className="text-gray-700 font-medium py-2">
+                  <span className="text-gray-900 font-medium py-2">
                     {session.user?.name || session.user?.email}
                   </span>
                   <button

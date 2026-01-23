@@ -109,14 +109,14 @@ export default function OrdersPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
             <h1 className="text-4xl font-bold text-gray-900 mb-2">My Orders</h1>
-            <p className="text-gray-600">View and track your order history</p>
+            <p className="text-gray-800 font-medium">View and track your order history</p>
           </div>
 
           {orders.length === 0 ? (
             <div className="bg-white rounded-2xl shadow-lg p-12 text-center">
               <div className="text-6xl mb-4">📦</div>
               <h2 className="text-2xl font-bold text-gray-900 mb-4">No Orders Yet</h2>
-              <p className="text-gray-600 mb-8">You haven't placed any orders yet.</p>
+              <p className="text-gray-800 font-medium mb-8">You haven't placed any orders yet.</p>
               <Link
                 href="/products"
                 className="inline-block bg-pink-600 text-white px-8 py-4 rounded-lg hover:bg-pink-700 transition-colors font-semibold"

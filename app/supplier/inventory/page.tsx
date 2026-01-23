@@ -10,6 +10,7 @@ import Footer from '../../components/Footer'
 interface Product {
   id: string
   name: string
+  category: string | null
   stockQuantity: number
   imageUrl: string | null
 }
@@ -182,7 +183,7 @@ export default function InventoryPage() {
                               />
                             ) : (
                               <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mr-4">
-                                <span className="text-2xl">🌹</span>
+                                <span className="text-2xl">{product.category ? getFlowerEmoji(product.category, product.name) : '🌺'}</span>
                               </div>
                             )}
                             <span className="font-semibold text-gray-900">{product.name}</span>

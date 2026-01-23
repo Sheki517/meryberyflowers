@@ -9,6 +9,7 @@ interface CartItem {
   currency: string
   quantity: number
   imageUrl: string | null
+  category: string | null
   stockQuantity: number
 }
 

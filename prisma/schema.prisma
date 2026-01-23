@@ -66,9 +66,12 @@ model Supplier {
   phone       String?
   address     String
   country     String
+  walletBalance Float @default(0) // Supplier's wallet balance
   createdAt   DateTime @default(now())
 
   products Product[]
+  walletTransactions WalletTransaction[]
+  withdrawalRequests WithdrawalRequest[]
 }
 
 model Product {
@@ -172,4 +175,31 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
+}
+
+model WalletTransaction {
+  id          String   @id @default(cuid())
+  supplierId  String
+  supplier    Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  amount      Float
+  type        String   // 'DEPOSIT' or 'WITHDRAWAL'
+  description String?
+  createdBy   String?  // Admin user ID who made the transaction
+  createdAt   DateTime @default(now())
+
+  @@index([supplierId])
+}
+
+model WithdrawalRequest {
+  id          String   @id @default(cuid())
+  supplierId  String
+  supplier    Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  amount      Float
+  status      String   // 'PENDING', 'APPROVED', 'REJECTED'
+  notes       String?
+  createdAt   DateTime @default(now())
+  processedAt DateTime?
+  processedBy String?  // Admin user ID who processed the request
+
+  @@index([supplierId])
 }

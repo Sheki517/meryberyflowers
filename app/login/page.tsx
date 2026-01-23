@@ -77,7 +77,7 @@ function LoginForm() {
             <div className="text-center mb-8">
               <div className="text-5xl mb-4">🌹</div>
               <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome Back</h1>
-              <p className="text-gray-600">Sign in to your account to continue</p>
+              <p className="text-gray-800 font-medium">Sign in to your account to continue</p>
             </div>
 
             {/* Google Sign In Button */}
@@ -87,7 +87,7 @@ function LoginForm() {
                 // Use NextAuth signIn function (proper POST request with CSRF)
                 signIn('google', { callbackUrl: '/' })
               }}
-              className="w-full flex items-center justify-center gap-3 bg-white border-2 border-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-50 transition-colors font-semibold text-lg shadow-sm"
+              className="w-full flex items-center justify-center gap-3 bg-white border-2 border-gray-300 text-gray-900 font-medium py-3 rounded-lg hover:bg-gray-50 transition-colors font-semibold text-lg shadow-sm"
             >
               <svg className="w-5 h-5" viewBox="0 0 24 24">
                 <path
@@ -115,7 +115,7 @@ function LoginForm() {
                 <div className="w-full border-t border-gray-300"></div>
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-700 font-medium">Or continue with email</span>
+                <span className="px-2 bg-white text-gray-900 font-medium">Or continue with email</span>
               </div>
             </div>
 
@@ -132,7 +132,7 @@ function LoginForm() {
               )}
 
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="email" className="block text-sm font-medium text-gray-900 font-medium mb-2">
                   Email Address
                 </label>
                 <input
@@ -141,13 +141,13 @@ function LoginForm() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors text-gray-900 placeholder:text-gray-500"
                   placeholder="your@email.com"
                 />
               </div>
 
               <div>
-                <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="password" className="block text-sm font-medium text-gray-900 font-medium mb-2">
                   Password
                 </label>
                 <input
@@ -156,7 +156,7 @@ function LoginForm() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors text-gray-900 placeholder:text-gray-500"
                   placeholder="Enter your password"
                 />
               </div>
@@ -169,7 +169,7 @@ function LoginForm() {
                     type="checkbox"
                     className="h-4 w-4 text-pink-600 focus:ring-pink-500 border-gray-300 rounded"
                   />
-                  <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-700">
+                  <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-900 font-medium">
                     Remember me
                   </label>
                 </div>
@@ -207,7 +207,7 @@ function LoginForm() {
                   <div className="w-full border-t border-gray-300"></div>
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-white text-gray-700 font-medium">New to Merybery Flowers?</span>
+                  <span className="px-2 bg-white text-gray-900 font-medium">New to Merybery Flowers?</span>
                 </div>
               </div>
 

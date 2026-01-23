@@ -25,10 +25,10 @@ export async function GET() {
     const totalStock = supplier.products.reduce((sum, product) => sum + product.stockQuantity, 0)
     const lowStockProducts = supplier.products.filter(product => product.stockQuantity < 10).length
 
-    // Count orders for this supplier's products
+    // Count orders for this supplier's products - fixed to use orderItems
     const orders = await prisma.order.findMany({
       where: {
-        items: {
+        orderItems: {
           some: {
             product: {
               supplierId: supplier.id
@@ -39,16 +39,19 @@ export async function GET() {
     })
     const totalOrders = orders.length
 
-    return NextResponse.json({
+    const stats = {
       totalProducts,
       totalStock,
       lowStockProducts,
-      totalOrders
-    })
+      totalOrders,
+      walletBalance: supplier.walletBalance || 0
+    }
+
+    return NextResponse.json(stats)
   } catch (error) {
     console.error('Error fetching supplier stats:', error)
     return NextResponse.json(
-      { error: 'Failed to fetch stats' },
+      { error: 'Failed to fetch stats', details: error instanceof Error ? error.message : 'Unknown error' },
       { status: 500 }
     )
   }

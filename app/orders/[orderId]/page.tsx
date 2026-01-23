@@ -6,6 +6,7 @@ import Navigation from '../../components/Navigation'
 import Footer from '../../components/Footer'
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
+import { getFlowerEmoji } from '../../lib/flowerEmoji'
 
 export default function OrderDetailPage() {
   const params = useParams()
@@ -154,7 +155,7 @@ export default function OrderDetailPage() {
               ← Back to Products
             </Link>
             <h1 className="text-4xl font-bold text-gray-900 mb-2">Order Details</h1>
-            <p className="text-gray-600">Order ID: {orderId}</p>
+            <p className="text-gray-800 font-medium">Order ID: {orderId}</p>
           </div>
 
           {/* Order Summary Card */}
@@ -184,7 +185,7 @@ export default function OrderDetailPage() {
                 </div>
               </div>
               <div className="mt-4 md:mt-0 text-right">
-                <p className="text-sm text-gray-600 mb-1">Total Amount</p>
+                <p className="text-sm text-gray-800 font-medium mb-1">Total Amount</p>
                 <p className="text-3xl font-bold text-pink-600">
                   {order.currency || 'USD'} {typeof order.totalAmount === 'number' ? order.totalAmount.toFixed(2) : order.totalAmount}
                 </p>
@@ -206,19 +207,19 @@ export default function OrderDetailPage() {
                         className="w-20 h-20 object-cover rounded-lg"
                       />
                     ) : (
-                      <div className="w-20 h-20 bg-gray-100 rounded-lg flex items-center justify-center text-gray-600 text-4xl">
-                        <span className="text-2xl">🌹</span>
+                      <div className="w-20 h-20 bg-gray-100 rounded-lg flex items-center justify-center text-gray-800 font-medium text-4xl">
+                        <span className="text-2xl">{item.product?.category ? getFlowerEmoji(item.product.category, item.product.name) : '🌺'}</span>
                       </div>
                     )}
                     <div className="flex-1">
                       <h3 className="font-semibold text-gray-900 text-lg">{item.product?.name || 'Product'}</h3>
-                      <p className="text-sm text-gray-700 font-medium">Quantity: {item.quantity}</p>
+                      <p className="text-sm text-gray-900 font-medium">Quantity: {item.quantity}</p>
                     </div>
                     <div className="text-right">
                       <p className="font-bold text-gray-900 text-lg">
                         {order.currency || 'USD'} {typeof item.priceAtTime === 'number' ? item.priceAtTime.toFixed(2) : item.priceAtTime}
                       </p>
-                      <p className="text-sm text-gray-700">each</p>
+                      <p className="text-sm text-gray-900 font-medium">each</p>
                     </div>
                   </div>
                 ))}
@@ -253,7 +254,7 @@ export default function OrderDetailPage() {
                       </span>
                     </div>
                     {payment.transactionId && (
-                      <p className="text-xs text-gray-700 mt-2 font-mono">
+                      <p className="text-xs text-gray-900 font-medium mt-2 font-mono">
                         Transaction ID: {payment.transactionId}
                       </p>
                     )}

@@ -16,7 +16,7 @@ export async function GET() {
       prisma.product.count(),
       prisma.order.findMany({
         include: {
-          items: {
+          orderItems: {
             include: {
               product: true
             }

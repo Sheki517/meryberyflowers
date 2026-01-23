@@ -183,7 +183,7 @@ export default function AdminUsersPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4">
-                        <span className="text-gray-700 text-sm">
+                        <span className="text-gray-900 font-medium text-sm">
                           {new Date(user.createdAt).toLocaleDateString()}
                         </span>
                       </td>

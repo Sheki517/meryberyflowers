@@ -119,7 +119,7 @@ export default function CheckoutSuccessPage() {
             <h1 className="text-4xl font-bold text-gray-900 mb-4">
               {pending ? 'Payment Pending' : 'Payment Successful!'}
             </h1>
-            <p className="text-xl text-gray-700 mb-8">
+            <p className="text-xl text-gray-900 font-medium mb-8">
               {pending 
                 ? 'Your M-Pesa payment request has been sent. Please complete the payment on your phone.'
                 : 'Thank you for your purchase. Your order has been confirmed.'}
@@ -127,7 +127,7 @@ export default function CheckoutSuccessPage() {
 
             {orderId && (
               <div className="bg-gray-50 rounded-lg p-6 mb-8">
-                <p className="text-sm text-gray-600 mb-2">Order ID</p>
+                <p className="text-sm text-gray-800 font-medium mb-2">Order ID</p>
                 <p className="text-lg font-bold text-gray-900">{orderId}</p>
               </div>
             )}

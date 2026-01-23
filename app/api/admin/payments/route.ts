@@ -28,6 +28,8 @@ export async function GET() {
       }
     })
 
+    console.log(`[Admin Payments API] Found ${payments.length} payments`)
+
     return NextResponse.json(payments)
   } catch (error) {
     console.error('Error fetching payments:', error)

@@ -159,7 +159,7 @@ export default function AdminOrdersPage() {
                       <td className="px-6 py-4">
                         <div>
                           <div className="font-semibold text-gray-900">{order.user.name}</div>
-                          <div className="text-sm text-gray-600">{order.user.email}</div>
+                          <div className="text-sm text-gray-800 font-medium">{order.user.email}</div>
                         </div>
                       </td>
                       <td className="px-6 py-4">
@@ -186,7 +186,7 @@ export default function AdminOrdersPage() {
                         </select>
                       </td>
                       <td className="px-6 py-4">
-                        <span className="text-gray-700 text-sm">
+                        <span className="text-gray-900 font-medium text-sm">
                           {new Date(order.createdAt).toLocaleDateString()}
                         </span>
                       </td>

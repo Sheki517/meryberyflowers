@@ -4,6 +4,7 @@ import { useCart } from '../context/CartContext'
 import Navigation from '../components/Navigation'
 import Footer from '../components/Footer'
 import Link from 'next/link'
+import { getFlowerEmoji } from '../lib/flowerEmoji'
 
 export default function CartPage() {
   const { cartItems, removeFromCart, updateQuantity, clearCart, getTotalPrice, getTotalItems } = useCart()
@@ -16,7 +17,7 @@ export default function CartPage() {
           <div className="text-center">
             <div className="text-6xl mb-4">🛒</div>
             <h2 className="text-3xl font-bold text-gray-900 mb-4">Your cart is empty</h2>
-            <p className="text-gray-700 mb-8">Start adding beautiful flowers to your cart!</p>
+            <p className="text-gray-900 font-medium mb-8">Start adding beautiful flowers to your cart!</p>
             <Link
               href="/products"
               className="inline-block bg-pink-600 text-white px-8 py-4 rounded-lg hover:bg-pink-700 transition-colors font-semibold"
@@ -55,7 +56,15 @@ export default function CartPage() {
                   className="bg-white rounded-2xl shadow-lg p-6 flex flex-col sm:flex-row gap-4"
                 >
                   <div className="h-32 w-32 bg-gradient-to-br from-pink-100 to-rose-100 rounded-lg flex items-center justify-center text-5xl flex-shrink-0">
-                    {item.imageUrl || '🌹'}
+                    {item.imageUrl && (item.imageUrl.startsWith('http') || item.imageUrl.startsWith('/')) ? (
+                      <img 
+                        src={item.imageUrl} 
+                        alt={item.name} 
+                        className="w-full h-full object-cover rounded-lg"
+                      />
+                    ) : (
+                      <span>{getFlowerEmoji(item.category, item.name)}</span>
+                    )}
                   </div>
                   <div className="flex-1">
                     <h3 className="text-xl font-bold text-gray-900 mb-2">{item.name}</h3>
@@ -66,7 +75,7 @@ export default function CartPage() {
                       <div className="flex items-center border border-gray-300 rounded-lg">
                         <button
                           onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                          className="px-3 py-1 text-gray-700 hover:bg-gray-100"
+                          className="px-3 py-1 text-gray-900 font-medium hover:bg-gray-100"
                           disabled={item.quantity <= 1}
                         >
                           −
@@ -74,7 +83,7 @@ export default function CartPage() {
                         <span className="px-4 py-1 text-gray-900 font-medium">{item.quantity}</span>
                         <button
                           onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                          className="px-3 py-1 text-gray-700 hover:bg-gray-100"
+                          className="px-3 py-1 text-gray-900 font-medium hover:bg-gray-100"
                           disabled={item.quantity >= item.stockQuantity}
                         >
                           +

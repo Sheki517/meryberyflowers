@@ -52,11 +52,15 @@ export default function AdminPaymentsPage() {
       const response = await fetch('/api/admin/payments')
       if (response.ok) {
         const data = await response.json()
-        setPayments(data)
+        console.log('[Admin Payments] Fetched payments:', data.length)
+        setPayments(Array.isArray(data) ? data : [])
       } else {
-        setError('Failed to fetch payments')
+        const errorData = await response.json().catch(() => ({}))
+        console.error('[Admin Payments] Failed to fetch:', errorData)
+        setError(errorData.error || 'Failed to fetch payments')
       }
     } catch (err) {
+      console.error('[Admin Payments] Error:', err)
       setError('An error occurred while fetching payments')
     } finally {
       setLoading(false)
@@ -118,13 +122,13 @@ export default function AdminPaymentsPage() {
                 <p className="text-gray-800 font-medium">View all payment transactions</p>
               </div>
               <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-600">
-                <p className="text-gray-600 text-sm font-medium mb-1">Total Revenue</p>
+                <p className="text-gray-800 text-sm font-medium mb-1">Total Revenue</p>
                 <p className="text-3xl font-bold text-gray-900">${totalRevenue.toFixed(2)}</p>
               </div>
               <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-indigo-600">
-                <p className="text-gray-600 text-sm font-medium mb-1">Admin Commission</p>
+                <p className="text-gray-800 text-sm font-medium mb-1">Admin Commission</p>
                 <p className="text-3xl font-bold text-gray-900">${totalCommission.toFixed(2)}</p>
-                <p className="text-xs text-gray-600 mt-1">20% of payments</p>
+                <p className="text-xs text-gray-800 mt-1 font-medium">20% of payments</p>
               </div>
             </div>
           </div>
@@ -151,50 +155,63 @@ export default function AdminPaymentsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {payments.map((payment) => (
-                    <tr key={payment.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4">
-                        <span className="font-mono text-sm text-gray-900">{payment.id.substring(0, 8)}...</span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <div className="font-semibold text-gray-900">{payment.order.user.name}</div>
-                          <div className="text-sm text-gray-600">{payment.order.user.email}</div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="font-bold text-gray-900">
-                          {payment.currency} {payment.amount.toFixed(2)}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="font-bold text-indigo-600">
-                          ${(payment.adminCommission || 0).toFixed(2)}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-gray-800">{payment.method}</span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(payment.status)}`}>
-                          {payment.status}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-gray-700 text-sm">
-                          {new Date(payment.createdAt).toLocaleDateString()}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-center">
-                        <Link
-                          href={`/orders/${payment.order.id}`}
-                          className="text-pink-600 hover:text-pink-700 font-medium text-sm"
-                        >
-                          View
-                        </Link>
+                  {payments.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="px-6 py-12 text-center">
+                        <div className="text-gray-900 font-semibold text-lg">No payments found</div>
+                        <p className="text-gray-800 font-medium mt-2">Payments will appear here once customers make purchases.</p>
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    payments.map((payment) => (
+                      <tr key={payment.id} className="hover:bg-gray-50">
+                        <td className="px-6 py-4">
+                          <span className="font-mono text-sm text-gray-900">{payment.id.substring(0, 8)}...</span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div>
+                            <div className="font-semibold text-gray-900">{payment.order?.user?.name || 'Guest User'}</div>
+                            <div className="text-sm text-gray-800 font-medium">{payment.order?.user?.email || 'N/A'}</div>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className="font-bold text-gray-900">
+                            {payment.currency} {payment.amount.toFixed(2)}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className="font-bold text-indigo-600">
+                            {payment.currency} {(payment.adminCommission || 0).toFixed(2)}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className="text-gray-900 font-medium">{payment.method}</span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(payment.status)}`}>
+                            {payment.status}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className="text-gray-900 text-sm font-medium">
+                            {new Date(payment.createdAt).toLocaleDateString()}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-center">
+                          {payment.order?.id ? (
+                            <Link
+                              href={`/orders/${payment.order.id}`}
+                              className="text-pink-600 hover:text-pink-700 font-medium text-sm"
+                            >
+                              View
+                            </Link>
+                          ) : (
+                            <span className="text-gray-800 font-medium text-sm">N/A</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

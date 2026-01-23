@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navigation from '../../components/Navigation'
 import Footer from '../../components/Footer'
+import { getFlowerEmoji } from '../../lib/flowerEmoji'
 
 interface Product {
   id: string
@@ -147,7 +148,7 @@ export default function ManageProductsPage() {
                     />
                   ) : (
                     <div className="w-full h-48 bg-gray-100 flex items-center justify-center">
-                      <span className="text-6xl">🌹</span>
+                      <span className="text-6xl">{product.category ? getFlowerEmoji(product.category, product.name) : '🌺'}</span>
                     </div>
                   )}
                   <div className="p-6">
@@ -163,19 +164,19 @@ export default function ManageProductsPage() {
                     
                     <div className="space-y-2 mb-4">
                       <div className="flex items-center justify-between text-sm">
-                        <span className="text-gray-700 font-medium">Price:</span>
+                        <span className="text-gray-900 font-medium">Price:</span>
                         <span className="font-bold text-gray-900">
                           {product.currency} {product.price.toFixed(2)}
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-sm">
-                        <span className="text-gray-700 font-medium">Stock:</span>
+                        <span className="text-gray-900 font-medium">Stock:</span>
                         <span className={`font-bold ${product.stockQuantity > 0 ? 'text-green-600' : 'text-red-600'}`}>
                           {product.stockQuantity}
                         </span>
                       </div>
                       {product.originCountry && (
-                        <div className="flex items-center text-sm text-gray-700">
+                        <div className="flex items-center text-sm text-gray-900 font-medium">
                           <span className="mr-2">📍</span>
                           <span className="font-medium">{product.originCountry}</span>
                         </div>

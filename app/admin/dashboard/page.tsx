@@ -85,7 +85,7 @@ export default function AdminDashboard() {
               <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-600">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-600 text-sm font-medium mb-1">Total Users</p>
+                    <p className="text-gray-800 font-medium text-sm font-medium mb-1">Total Users</p>
                     <p className="text-3xl font-bold text-gray-900">{stats.totalUsers}</p>
                   </div>
                   <div className="text-4xl">👥</div>
@@ -95,7 +95,7 @@ export default function AdminDashboard() {
               <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-600">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-600 text-sm font-medium mb-1">Suppliers</p>
+                    <p className="text-gray-800 font-medium text-sm font-medium mb-1">Suppliers</p>
                     <p className="text-3xl font-bold text-gray-900">{stats.totalSuppliers}</p>
                   </div>
                   <div className="text-4xl">🌺</div>
@@ -105,7 +105,7 @@ export default function AdminDashboard() {
               <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-pink-600">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-600 text-sm font-medium mb-1">Products</p>
+                    <p className="text-gray-800 font-medium text-sm font-medium mb-1">Products</p>
                     <p className="text-3xl font-bold text-gray-900">{stats.totalProducts}</p>
                   </div>
                   <div className="text-4xl">🌹</div>
@@ -115,7 +115,7 @@ export default function AdminDashboard() {
               <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-purple-600">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-600 text-sm font-medium mb-1">Total Orders</p>
+                    <p className="text-gray-800 font-medium text-sm font-medium mb-1">Total Orders</p>
                     <p className="text-3xl font-bold text-gray-900">{stats.totalOrders}</p>
                   </div>
                   <div className="text-4xl">📋</div>
@@ -125,7 +125,7 @@ export default function AdminDashboard() {
               <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-yellow-600">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-600 text-sm font-medium mb-1">Total Revenue</p>
+                    <p className="text-gray-800 font-medium text-sm font-medium mb-1">Total Revenue</p>
                     <p className="text-2xl font-bold text-gray-900">${stats.totalRevenue.toFixed(2)}</p>
                   </div>
                   <div className="text-4xl">💰</div>
@@ -135,9 +135,9 @@ export default function AdminDashboard() {
               <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-indigo-600">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-600 text-sm font-medium mb-1">Admin Commission</p>
+                    <p className="text-gray-800 font-medium text-sm font-medium mb-1">Admin Commission</p>
                     <p className="text-2xl font-bold text-gray-900">${stats.totalCommission.toFixed(2)}</p>
-                    <p className="text-xs text-gray-600 mt-1">20% of all payments</p>
+                    <p className="text-xs text-gray-800 font-medium mt-1">20% of all payments</p>
                   </div>
                   <div className="text-4xl">💵</div>
                 </div>
@@ -146,7 +146,7 @@ export default function AdminDashboard() {
               <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-red-600">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-600 text-sm font-medium mb-1">Pending</p>
+                    <p className="text-gray-800 font-medium text-sm font-medium mb-1">Pending</p>
                     <p className="text-3xl font-bold text-gray-900">{stats.pendingOrders}</p>
                   </div>
                   <div className="text-4xl">⚠️</div>
@@ -209,6 +209,17 @@ export default function AdminDashboard() {
                 <div className="text-6xl mb-4 group-hover:scale-110 transition-transform">💳</div>
                 <h3 className="text-2xl font-bold text-gray-900 mb-2">Manage Payments</h3>
                 <p className="text-gray-800 font-medium">View all payment transactions</p>
+              </div>
+            </Link>
+
+            <Link
+              href="/admin/withdrawals"
+              className="bg-white rounded-xl shadow-lg p-8 hover:shadow-xl transition-all border-2 border-green-200 hover:border-green-400 group"
+            >
+              <div className="text-center">
+                <div className="text-6xl mb-4 group-hover:scale-110 transition-transform">💸</div>
+                <h3 className="text-2xl font-bold text-gray-900 mb-2">Withdrawal Requests</h3>
+                <p className="text-gray-800 font-medium">Review and approve supplier withdrawals</p>
               </div>
             </Link>
 
