@@ -5,7 +5,7 @@ import { prisma } from '@/app/lib/prisma'
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> | { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
@@ -13,10 +13,10 @@ export async function DELETE(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const resolvedParams = params instanceof Promise ? await params : params
+    const { id } = await params
 
     await prisma.supplier.delete({
-      where: { id: resolvedParams.id }
+      where: { id }
     })
 
     return NextResponse.json({ success: true })

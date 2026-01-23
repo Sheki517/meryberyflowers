@@ -31,9 +31,17 @@ export async function GET() {
     ])
 
     const totalOrders = orders.length
-    const pendingOrders = orders.filter(o => o.status === 'PENDING').length
-    const totalRevenue = payments.reduce((sum, payment) => sum + payment.amount, 0)
-    const totalCommission = payments.reduce((sum, payment) => sum + (payment.adminCommission || 0), 0)
+    type OrderWithItems = (typeof orders)[number]
+    type PaymentRecord = (typeof payments)[number]
+    const pendingOrders = orders.filter((order: OrderWithItems) => order.status === 'PENDING').length
+    const totalRevenue = payments.reduce(
+      (sum: number, payment: PaymentRecord) => sum + payment.amount,
+      0
+    )
+    const totalCommission = payments.reduce(
+      (sum: number, payment: PaymentRecord) => sum + (payment.adminCommission || 0),
+      0
+    )
 
     return NextResponse.json({
       totalUsers,

@@ -1,12 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Navigation from '../../components/Navigation'
 import Footer from '../../components/Footer'
 import Link from 'next/link'
 
-export default function CheckoutSuccessPage() {
+function CheckoutSuccessContent() {
   const searchParams = useSearchParams()
   const orderId = searchParams.get('orderId')
   const paymentId = searchParams.get('paymentId')
@@ -138,7 +138,12 @@ export default function CheckoutSuccessPage() {
                 <div className="space-y-2 text-gray-800">
                   <div className="flex justify-between">
                     <span>Total Amount:</span>
-                    <span className="font-bold">{order.currency || 'KES'} {typeof order.totalAmount === 'number' ? order.totalAmount.toFixed(2) : order.totalAmount}</span>
+                    <span className="font-bold">
+                      {order.currency || 'KES'}{' '}
+                      {typeof order.totalAmount === 'number'
+                        ? order.totalAmount.toFixed(2)
+                        : order.totalAmount}
+                    </span>
                   </div>
                   {order.status && (
                     <div className="flex justify-between">
@@ -172,5 +177,26 @@ export default function CheckoutSuccessPage() {
 
       <Footer />
     </div>
+  )
+}
+
+export default function CheckoutSuccessPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gradient-to-b from-pink-50 to-white">
+          <Navigation />
+          <div className="flex items-center justify-center min-h-[60vh]">
+            <div className="text-center">
+              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-pink-600 mb-4"></div>
+              <p className="text-gray-800 text-lg font-medium">Loading...</p>
+            </div>
+          </div>
+          <Footer />
+        </div>
+      }
+    >
+      <CheckoutSuccessContent />
+    </Suspense>
   )
 }

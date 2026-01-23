@@ -7,7 +7,7 @@ import { prisma } from '@/app/lib/prisma'
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> | { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
@@ -21,12 +21,11 @@ export async function PUT(
       return NextResponse.json({ error: 'Invalid action' }, { status: 400 })
     }
 
-    // Handle both Promise and direct params (for Next.js version compatibility)
-    const resolvedParams = params instanceof Promise ? await params : params
+    const { id } = await params
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx: any) => {
       const requestRecord = await tx.withdrawalRequest.findUnique({
-        where: { id: resolvedParams.id },
+        where: { id },
         include: {
           supplier: true
         }
@@ -42,7 +41,7 @@ export async function PUT(
 
       if (action === 'REJECT') {
         return tx.withdrawalRequest.update({
-          where: { id: resolvedParams.id },
+          where: { id },
           data: {
             status: 'REJECTED',
             notes: notes || requestRecord.notes,
@@ -77,7 +76,7 @@ export async function PUT(
       })
 
       await tx.withdrawalRequest.update({
-        where: { id: resolvedParams.id },
+        where: { id },
         data: {
           status: 'APPROVED',
           notes: notes || requestRecord.notes,
@@ -101,4 +100,3 @@ export async function PUT(
     )
   }
 }
-

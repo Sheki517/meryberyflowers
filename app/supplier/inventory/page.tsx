@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navigation from '../../components/Navigation'
 import Footer from '../../components/Footer'
+import { getFlowerEmoji } from '../../lib/flowerEmoji'
 
 interface Product {
   id: string

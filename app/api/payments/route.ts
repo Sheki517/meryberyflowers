@@ -297,7 +297,10 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if order already paid
-    const existingPayment = order.payments.find(p => p.status === 'COMPLETED')
+    type OrderPayment = (typeof order.payments)[number]
+    const existingPayment = order.payments.find(
+      (payment: OrderPayment) => payment.status === 'COMPLETED'
+    )
     if (existingPayment) {
       return NextResponse.json({ error: 'Order already paid' }, { status: 400 })
     }

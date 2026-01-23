@@ -1,12 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { Suspense, useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useSession, signIn } from 'next-auth/react'
 import Navigation from '../../components/Navigation'
 import Footer from '../../components/Footer'
 
-export default function SupplierOnboardPage() {
+function SupplierOnboardContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { data: session } = useSession()
@@ -251,5 +251,28 @@ export default function SupplierOnboardPage() {
 
       <Footer />
     </div>
+  )
+}
+
+export default function SupplierOnboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gradient-to-b from-pink-50 to-white">
+          <Navigation />
+          <section className="py-16">
+            <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
+                <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-pink-600 mb-4"></div>
+                <p className="text-gray-800 text-lg font-medium">Loading supplier onboarding...</p>
+              </div>
+            </div>
+          </section>
+          <Footer />
+        </div>
+      }
+    >
+      <SupplierOnboardContent />
+    </Suspense>
   )
 }

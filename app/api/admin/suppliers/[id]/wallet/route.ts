@@ -6,7 +6,7 @@ import { prisma } from '@/app/lib/prisma'
 // Add money to supplier wallet
 export async function POST(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> | { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
@@ -20,12 +20,11 @@ export async function POST(
       return NextResponse.json({ error: 'Invalid amount' }, { status: 400 })
     }
 
-    // Handle both Promise and direct params (for Next.js version compatibility)
-    const resolvedParams = params instanceof Promise ? await params : params
+    const { id } = await params
 
     // Get supplier
     const supplier = await prisma.supplier.findUnique({
-      where: { id: resolvedParams.id }
+      where: { id }
     })
 
     if (!supplier) {
@@ -34,7 +33,7 @@ export async function POST(
 
     // Update wallet balance and create transaction
     const updatedSupplier = await prisma.supplier.update({
-      where: { id: resolvedParams.id },
+      where: { id },
       data: {
         walletBalance: {
           increment: amount
@@ -76,7 +75,7 @@ export async function POST(
 // Get supplier wallet transactions
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> | { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
@@ -84,11 +83,10 @@ export async function GET(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    // Handle both Promise and direct params (for Next.js version compatibility)
-    const resolvedParams = params instanceof Promise ? await params : params
+    const { id } = await params
 
     const supplier = await prisma.supplier.findUnique({
-      where: { id: resolvedParams.id },
+      where: { id },
       include: {
         walletTransactions: {
           orderBy: { createdAt: 'desc' },

@@ -5,12 +5,11 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client"
-  output   = "../app/generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -58,20 +57,22 @@ model User {
 }
 
 model Supplier {
-  id          String @id @default(cuid())
-  userId      String @unique
-  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  companyName String
+  id           String  @id @default(cuid())
+  userId       String  @unique
+  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName  String
   contactEmail String
-  phone       String?
-  address     String
-  country     String
-  walletBalance Float @default(0) // Supplier's wallet balance
-  createdAt   DateTime @default(now())
+  phone        String?
+  address      String
+  country      String
+  createdAt    DateTime @default(now())
 
-  products Product[]
+  // Supplier wallet for admin-controlled payouts
+  walletBalance      Float               @default(0)
   walletTransactions WalletTransaction[]
   withdrawalRequests WithdrawalRequest[]
+
+  products Product[]
 }
 
 model Product {
@@ -137,8 +138,33 @@ model Payment {
   method        PaymentMethod
   status        PaymentStatus @default(PENDING)
   transactionId String?
-  adminCommission Float       @default(0) // 20% of payment amount
   createdAt     DateTime      @default(now())
+
+  // 20% admin commission tracked per payment
+  adminCommission Float       @default(0)
+}
+
+model WalletTransaction {
+  id          String   @id @default(cuid())
+  supplierId  String
+  supplier    Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  amount      Float
+  type        String
+  description String?
+  createdAt   DateTime @default(now())
+  createdBy   String?
+}
+
+model WithdrawalRequest {
+  id          String   @id @default(cuid())
+  supplierId  String
+  supplier    Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  amount      Float
+  status      String   @default("PENDING")
+  notes       String?
+  createdAt   DateTime @default(now())
+  processedAt DateTime?
+  processedBy String?
 }
 
 // NextAuth OAuth models
@@ -175,31 +201,4 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
-}
-
-model WalletTransaction {
-  id          String   @id @default(cuid())
-  supplierId  String
-  supplier    Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
-  amount      Float
-  type        String   // 'DEPOSIT' or 'WITHDRAWAL'
-  description String?
-  createdBy   String?  // Admin user ID who made the transaction
-  createdAt   DateTime @default(now())
-
-  @@index([supplierId])
-}
-
-model WithdrawalRequest {
-  id          String   @id @default(cuid())
-  supplierId  String
-  supplier    Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
-  amount      Float
-  status      String   // 'PENDING', 'APPROVED', 'REJECTED'
-  notes       String?
-  createdAt   DateTime @default(now())
-  processedAt DateTime?
-  processedBy String?  // Admin user ID who processed the request
-
-  @@index([supplierId])
 }

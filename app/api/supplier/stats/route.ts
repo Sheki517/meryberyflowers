@@ -22,8 +22,14 @@ export async function GET() {
     }
 
     const totalProducts = supplier.products.length
-    const totalStock = supplier.products.reduce((sum, product) => sum + product.stockQuantity, 0)
-    const lowStockProducts = supplier.products.filter(product => product.stockQuantity < 10).length
+    type SupplierProduct = (typeof supplier.products)[number]
+    const totalStock = supplier.products.reduce(
+      (sum: number, product: SupplierProduct) => sum + product.stockQuantity,
+      0
+    )
+    const lowStockProducts = supplier.products.filter(
+      (product: SupplierProduct) => product.stockQuantity < 10
+    ).length
 
     // Count orders for this supplier's products - fixed to use orderItems
     const orders = await prisma.order.findMany({

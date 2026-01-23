@@ -5,7 +5,7 @@ import { prisma } from '@/app/lib/prisma'
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> | { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
@@ -19,11 +19,10 @@ export async function PUT(
       return NextResponse.json({ error: 'Invalid status' }, { status: 400 })
     }
 
-    // Handle both Promise and direct params (for Next.js version compatibility)
-    const resolvedParams = params instanceof Promise ? await params : params
+    const { id } = await params
 
     const updatedOrder = await prisma.order.update({
-      where: { id: resolvedParams.id },
+      where: { id },
       data: { status }
     })
 

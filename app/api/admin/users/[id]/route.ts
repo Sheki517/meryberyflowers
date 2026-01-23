@@ -5,7 +5,7 @@ import { prisma } from '@/app/lib/prisma'
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> | { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
@@ -15,14 +15,14 @@ export async function PUT(
 
     const { role } = await request.json()
 
-    const resolvedParams = params instanceof Promise ? await params : params
+    const { id } = await params
 
     if (!['CUSTOMER', 'SUPPLIER', 'ADMIN'].includes(role)) {
       return NextResponse.json({ error: 'Invalid role' }, { status: 400 })
     }
 
     const updatedUser = await prisma.user.update({
-      where: { id: resolvedParams.id },
+      where: { id },
       data: { role }
     })
 
@@ -38,7 +38,7 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> | { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
@@ -47,9 +47,9 @@ export async function DELETE(
     }
 
     // Prevent deleting yourself
-    const resolvedParams = params instanceof Promise ? await params : params
+    const { id } = await params
 
-    if (resolvedParams.id === session.user.id) {
+    if (id === session.user.id) {
       return NextResponse.json(
         { error: 'Cannot delete your own account' },
         { status: 400 }
@@ -57,7 +57,7 @@ export async function DELETE(
     }
 
     await prisma.user.delete({
-      where: { id: resolvedParams.id }
+      where: { id }
     })
 
     return NextResponse.json({ success: true })
