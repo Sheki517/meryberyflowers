@@ -49,18 +49,38 @@ function LoginForm() {
         setError('Invalid email or password. Please try again.')
         setLoading(false)
       } else {
-        // Check if user is a supplier and needs to complete profile
-        const supplierCheck = await fetch('/api/auth/check-supplier')
-        const supplierData = await supplierCheck.json()
-        
-        if (supplierData.isSupplier && !supplierData.hasProfile) {
-          // Redirect to supplier onboarding
-          router.push('/supplier/onboard')
-        } else {
-          // Redirect to home page
-          router.push('/')
-        }
+        // Refresh session and redirect based on role
         router.refresh()
+        
+        // Wait for session to update, then redirect
+        setTimeout(async () => {
+          try {
+            // Fetch user session to get role
+            const sessionResponse = await fetch('/api/auth/session')
+            const sessionData = await sessionResponse.json()
+            const userRole = sessionData?.user?.role
+
+            if (userRole === 'ADMIN') {
+              router.push('/admin/dashboard')
+              return
+            }
+
+            // Check if user is a supplier and needs to complete profile
+            const supplierCheck = await fetch('/api/auth/check-supplier')
+            const supplierData = await supplierCheck.json()
+            
+            if (supplierData.isSupplier && !supplierData.hasProfile) {
+              router.push('/supplier/onboard')
+            } else if (supplierData.isSupplier) {
+              router.push('/supplier/dashboard')
+            } else {
+              router.push('/')
+            }
+          } catch (err) {
+            console.error('Error checking user role:', err)
+            router.push('/')
+          }
+        }, 300)
       }
     } catch (err) {
       setError('An error occurred. Please try again.')
@@ -86,7 +106,8 @@ function LoginForm() {
               type="button"
               onClick={() => {
                 // Use NextAuth signIn function (proper POST request with CSRF)
-                signIn('google', { callbackUrl: '/' })
+                // Redirect to auth callback to handle role-based routing
+                signIn('google', { callbackUrl: '/auth/callback' })
               }}
               className="w-full flex items-center justify-center gap-3 bg-white border-2 border-gray-300 text-gray-900 font-medium py-3 rounded-lg hover:bg-gray-50 transition-colors font-semibold text-lg shadow-sm"
             >

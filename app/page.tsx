@@ -22,6 +22,17 @@ export default function Home() {
   const [showRoleSelection, setShowRoleSelection] = useState(false)
 
   useEffect(() => {
+    // Redirect authenticated admins and suppliers to their dashboards
+    if (status === 'authenticated' && session?.user) {
+      if (session.user.role === 'ADMIN') {
+        window.location.href = '/admin/dashboard'
+        return
+      } else if (session.user.role === 'SUPPLIER') {
+        window.location.href = '/supplier/dashboard'
+        return
+      }
+    }
+
     // Show role selection for unauthenticated users
     if (status === 'unauthenticated') {
       setShowRoleSelection(true)

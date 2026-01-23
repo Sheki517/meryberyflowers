@@ -51,8 +51,21 @@ export default function AuthCallbackPage() {
           }
         }
 
-        // Default redirect to home
-        router.push('/')
+        // Redirect based on user role
+        if (session?.user?.role === 'ADMIN') {
+          router.push('/admin/dashboard')
+        } else if (session?.user?.role === 'SUPPLIER') {
+          // Check if supplier has profile
+          const supplierCheck = await fetch('/api/auth/check-supplier')
+          const supplierData = await supplierCheck.json()
+          if (supplierData.isSupplier && !supplierData.hasProfile) {
+            router.push('/supplier/onboard')
+          } else {
+            router.push('/supplier/dashboard')
+          }
+        } else {
+          router.push('/')
+        }
       } catch (err) {
         console.error('Error handling role assignment:', err)
         setError('An error occurred. Redirecting...')
