@@ -308,7 +308,8 @@ export async function POST(request: Request) {
 
     // Execute the migration SQL - split into individual statements
     // PostgreSQL doesn't allow multiple commands in a single prepared statement
-    const statements = migrationSQL
+    // IMPORTANT: Execute in order - tables first, then indexes, then constraints
+    const rawStatements = migrationSQL
       .split(';')
       .map(s => s.trim())
       .filter(s => {
@@ -321,13 +322,33 @@ export async function POST(request: Request) {
       .map(s => s.replace(/--.*$/gm, '').trim()) // Remove inline comments
       .filter(s => s.length > 0)
     
-    console.log(`📝 Executing ${statements.length} SQL statements...`)
+    // Separate statements by type to ensure correct execution order
+    const createTableStatements: string[] = []
+    const createIndexStatements: string[] = []
+    const alterTableStatements: string[] = []
+    
+    for (const stmt of rawStatements) {
+      const upper = stmt.toUpperCase().trim()
+      if (upper.startsWith('CREATE TABLE')) {
+        createTableStatements.push(stmt)
+      } else if (upper.startsWith('CREATE UNIQUE INDEX') || upper.startsWith('CREATE INDEX')) {
+        createIndexStatements.push(stmt)
+      } else if (upper.startsWith('ALTER TABLE')) {
+        alterTableStatements.push(stmt)
+      }
+    }
+    
+    // Execute in correct order: tables first, then indexes, then constraints
+    const allStatements = [...createTableStatements, ...createIndexStatements, ...alterTableStatements]
+    
+    console.log(`📝 Executing ${allStatements.length} SQL statements...`)
+    console.log(`   Tables: ${createTableStatements.length}, Indexes: ${createIndexStatements.length}, Constraints: ${alterTableStatements.length}`)
     
     const errors: string[] = []
     let executedCount = 0
     
-    for (let i = 0; i < statements.length; i++) {
-      const statement = statements[i]
+    for (let i = 0; i < allStatements.length; i++) {
+      const statement = allStatements[i]
       if (!statement || statement.length < 5) continue
       
       try {
@@ -335,9 +356,9 @@ export async function POST(request: Request) {
         const sql = statement.endsWith(';') ? statement : statement + ';'
         await prisma.$executeRawUnsafe(sql)
         executedCount++
-        if (i < 3 || i % 5 === 0) {
-          const preview = statement.substring(0, 40).replace(/\n/g, ' ')
-          console.log(`✅ [${i + 1}/${statements.length}] ${preview}...`)
+        if (i < 5 || i % 5 === 0) {
+          const preview = statement.substring(0, 50).replace(/\n/g, ' ')
+          console.log(`✅ [${i + 1}/${allStatements.length}] ${preview}...`)
         }
       } catch (error: any) {
         const errorMsg = error.message || ''
@@ -350,14 +371,14 @@ export async function POST(request: Request) {
           (errorMsg.includes('constraint') && errorMsg.includes('already exists'))
         
         if (!isExpectedError) {
-          const errorMsg = `[${i + 1}/${statements.length}] ${statement.substring(0, 50)}... - ${error.message}`
-          console.error(`❌ ${errorMsg}`)
-          errors.push(errorMsg)
+          const errorDetail = `[${i + 1}/${allStatements.length}] ${statement.substring(0, 50)}... - ${error.message}`
+          console.error(`❌ ${errorDetail}`)
+          errors.push(errorDetail)
         }
       }
     }
     
-    console.log(`📊 Executed ${executedCount}/${statements.length} statements`)
+    console.log(`📊 Executed ${executedCount}/${allStatements.length} statements`)
 
     // Verify tables were created by querying information_schema (more reliable)
     console.log('🔍 Verifying tables were created...')
