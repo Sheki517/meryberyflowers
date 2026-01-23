@@ -31,7 +31,32 @@ export async function POST(request: Request) {
       )
     }
 
+    // Check DATABASE_URL before proceeding
+    const dbUrl = process.env.DATABASE_URL
+    if (!dbUrl) {
+      return NextResponse.json(
+        {
+          error: 'DATABASE_URL not configured',
+          message: 'DATABASE_URL environment variable is missing. Please set it in Vercel environment variables.'
+        },
+        { status: 500 }
+      )
+    }
+
+    // Validate DATABASE_URL format
+    if (!dbUrl.startsWith('postgresql://') && !dbUrl.startsWith('postgres://')) {
+      return NextResponse.json(
+        {
+          error: 'Invalid DATABASE_URL',
+          message: `DATABASE_URL must start with 'postgresql://' or 'postgres://'. Current value starts with: ${dbUrl.substring(0, 20)}...`,
+          hint: 'Please update DATABASE_URL in Vercel environment variables to your Neon PostgreSQL connection string.'
+        },
+        { status: 500 }
+      )
+    }
+
     console.log('🔄 Starting database migration...')
+    console.log('📡 Database URL:', dbUrl.replace(/:[^:@]+@/, ':****@')) // Hide password
 
     // Use Prisma's migrate deploy to create tables
     // Since we can't run prisma migrate deploy directly in API route,
@@ -268,54 +293,90 @@ export async function POST(request: Request) {
     const statements = migrationSQL
       .split(';')
       .map(s => s.trim())
-      .filter(s => s.length > 0 && !s.startsWith('--') && !s.includes('DO $$'))
+      .filter(s => {
+        const trimmed = s.trim()
+        return trimmed.length > 0 && 
+               !trimmed.startsWith('--') && 
+               !trimmed.startsWith('/*') &&
+               !trimmed.includes('DO $$')
+      })
+      .map(s => s.replace(/--.*$/gm, '').trim()) // Remove inline comments
+      .filter(s => s.length > 0)
+    
+    console.log(`📝 Executing ${statements.length} SQL statements...`)
     
     const errors: string[] = []
-    for (const statement of statements) {
-      if (statement.trim()) {
-        try {
-          await prisma.$executeRawUnsafe(statement.trim() + ';')
-        } catch (error: any) {
-          // Ignore "already exists" errors
-          if (!error.message?.includes('already exists') && 
-              !error.message?.includes('duplicate_object') &&
-              !error.message?.includes('duplicate key') &&
-              !error.message?.includes('relation') &&
-              !error.message?.includes('constraint')) {
-            const errorMsg = `Error executing: ${statement.substring(0, 50)}... - ${error.message}`
-            console.error(errorMsg)
-            errors.push(errorMsg)
-          }
+    let executedCount = 0
+    
+    for (let i = 0; i < statements.length; i++) {
+      const statement = statements[i]
+      if (!statement || statement.length < 5) continue
+      
+      try {
+        // Add semicolon if not present
+        const sql = statement.endsWith(';') ? statement : statement + ';'
+        await prisma.$executeRawUnsafe(sql)
+        executedCount++
+        if (i < 3 || i % 5 === 0) {
+          const preview = statement.substring(0, 40).replace(/\n/g, ' ')
+          console.log(`✅ [${i + 1}/${statements.length}] ${preview}...`)
+        }
+      } catch (error: any) {
+        const errorMsg = error.message || ''
+        // Ignore "already exists" errors
+        const isExpectedError = 
+          errorMsg.includes('already exists') || 
+          errorMsg.includes('duplicate_object') ||
+          errorMsg.includes('duplicate key') ||
+          (errorMsg.includes('relation') && errorMsg.includes('already exists')) ||
+          (errorMsg.includes('constraint') && errorMsg.includes('already exists'))
+        
+        if (!isExpectedError) {
+          const errorMsg = `[${i + 1}/${statements.length}] ${statement.substring(0, 50)}... - ${error.message}`
+          console.error(`❌ ${errorMsg}`)
+          errors.push(errorMsg)
         }
       }
     }
+    
+    console.log(`📊 Executed ${executedCount}/${statements.length} statements`)
 
     // Verify tables were created by checking User table
+    let userTableExists = false
     try {
       await prisma.$queryRaw`SELECT 1 FROM "User" LIMIT 1`
+      userTableExists = true
       console.log('✅ User table verified')
     } catch (error: any) {
       console.error('❌ User table verification failed:', error.message)
-      return NextResponse.json({
-        success: false,
-        error: 'Migration completed but User table verification failed',
-        message: error.message,
-        details: 'The migration SQL may have failed silently. Check Vercel logs for detailed errors.',
-        executedStatements: statements.length,
-        errors: errors.length > 0 ? errors : ['No errors logged, but table not found']
-      }, { status: 500 })
+      userTableExists = false
     }
 
     // Try to verify a few more critical tables
     const tableChecks = ['Supplier', 'Product', 'Order', 'Payment']
     const missingTables: string[] = []
+    const existingTables: string[] = []
     
     for (const tableName of tableChecks) {
       try {
         await prisma.$queryRawUnsafe(`SELECT 1 FROM "${tableName}" LIMIT 1`)
+        existingTables.push(tableName)
       } catch (error: any) {
         missingTables.push(tableName)
       }
+    }
+
+    // If User table doesn't exist, the migration definitely failed
+    if (!userTableExists) {
+      return NextResponse.json({
+        success: false,
+        error: 'Migration failed - tables not created',
+        message: 'The User table does not exist. The migration SQL may not have executed properly.',
+        details: 'Check Vercel function logs for detailed error messages.',
+        executedStatements: statements.length,
+        errors: errors.length > 0 ? errors.slice(0, 10) : ['No errors logged, but tables not found'],
+        hint: 'Try running the migration again. If it persists, check that DATABASE_URL is correct and the database is accessible.'
+      }, { status: 500 })
     }
 
     if (missingTables.length > 0) {
@@ -323,8 +384,9 @@ export async function POST(request: Request) {
         success: false,
         error: 'Some tables are missing',
         missingTables,
-        message: 'Migration may have failed for some tables. Check database logs.',
-        warnings: errors
+        existingTables: ['User', ...existingTables],
+        message: 'Migration partially completed. Some tables are missing.',
+        warnings: errors.length > 0 ? errors.slice(0, 10) : undefined
       }, { status: 500 })
     }
 
@@ -333,7 +395,8 @@ export async function POST(request: Request) {
       message: 'Database migration completed successfully! All tables created and verified.',
       nextStep: 'Now you can run the seed endpoint to populate data.',
       verifiedTables: ['User', ...tableChecks],
-      warnings: errors.length > 0 ? errors : undefined
+      executedStatements: statements.length,
+      warnings: errors.length > 0 ? errors.slice(0, 5) : undefined
     })
   } catch (error: any) {
     console.error('❌ Error running migration:', error)
