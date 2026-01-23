@@ -6,15 +6,30 @@ import { prisma } from '@/app/lib/prisma'
 export async function GET() {
   try {
     console.log('Fetching products...')
-    console.log('DATABASE_URL:', process.env.DATABASE_URL || 'not set')
     
-    const products = await prisma.product.findMany({
-      include: {
-        supplier: {
-          select: { companyName: true, country: true }
+    // Try to fetch products with supplier relation
+    // If supplier relation fails, fetch without it
+    let products
+    try {
+      products = await prisma.product.findMany({
+        include: {
+          supplier: {
+            select: { companyName: true, country: true }
+          }
+        },
+        orderBy: {
+          createdAt: 'desc'
         }
-      }
-    })
+      })
+    } catch (includeError: any) {
+      // If include fails (e.g., supplier relation issue), fetch without it
+      console.warn('Failed to fetch with supplier relation, trying without:', includeError.message)
+      products = await prisma.product.findMany({
+        orderBy: {
+          createdAt: 'desc'
+        }
+      })
+    }
     
     console.log(`Found ${products.length} products`)
     return NextResponse.json(products)
@@ -23,6 +38,18 @@ export async function GET() {
     // Return more detailed error information in development
     const errorMessage = error instanceof Error ? error.message : 'Unknown error'
     const errorStack = error instanceof Error ? error.stack : undefined
+    
+    // Check if it's a database connection error
+    if (errorMessage.includes('Can\'t reach database') || errorMessage.includes('P1001')) {
+      return NextResponse.json(
+        { 
+          error: 'Database connection failed',
+          message: 'Unable to connect to the database. Please check your database configuration.',
+          details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+        }, 
+        { status: 503 }
+      )
+    }
     
     return NextResponse.json(
       { 

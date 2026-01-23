@@ -30,17 +30,22 @@ export default function Home() {
     }
 
     fetch('/api/products')
-      .then(res => {
+      .then(async res => {
         if (!res.ok) {
-          throw new Error('Failed to fetch products')
+          const errorData = await res.json().catch(() => ({}))
+          console.error('Products API error:', res.status, errorData)
+          throw new Error(errorData.message || `Failed to fetch products (${res.status})`)
         }
         return res.json()
       })
       .then(data => {
-        // Ensure data is always an array
+        // Handle both array and object with error property
         if (Array.isArray(data)) {
           // Get first 3 products as featured
           setFeaturedProducts(data.slice(0, 3))
+        } else if (data.error) {
+          console.error('Products API returned error:', data.error, data.message)
+          setFeaturedProducts([])
         } else {
           console.error('Invalid data format:', data)
           setFeaturedProducts([])
