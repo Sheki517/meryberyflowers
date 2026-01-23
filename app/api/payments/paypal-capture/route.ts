@@ -54,12 +54,16 @@ export async function POST(request: NextRequest) {
       })
 
       if (payment) {
+        // Calculate admin commission (20% of payment amount)
+        const adminCommission = payment.amount * 0.20
+        
         // Update payment status
         await prisma.payment.update({
           where: { id: payment.id },
           data: {
             status: 'COMPLETED',
-            transactionId: response.result.id || paypalOrderId
+            transactionId: response.result.id || paypalOrderId,
+            adminCommission
           }
         })
 

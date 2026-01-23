@@ -13,6 +13,7 @@ interface Payment {
   currency: string
   status: string
   method: string
+  adminCommission: number
   createdAt: string
   order: {
     id: string
@@ -93,6 +94,10 @@ export default function AdminPaymentsPage() {
   const totalRevenue = payments
     .filter(p => p.status === 'COMPLETED')
     .reduce((sum, payment) => sum + payment.amount, 0)
+  
+  const totalCommission = payments
+    .filter(p => p.status === 'COMPLETED')
+    .reduce((sum, payment) => sum + (payment.adminCommission || 0), 0)
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-pink-50 to-white">
@@ -116,6 +121,11 @@ export default function AdminPaymentsPage() {
                 <p className="text-gray-600 text-sm font-medium mb-1">Total Revenue</p>
                 <p className="text-3xl font-bold text-gray-900">${totalRevenue.toFixed(2)}</p>
               </div>
+              <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-indigo-600">
+                <p className="text-gray-600 text-sm font-medium mb-1">Admin Commission</p>
+                <p className="text-3xl font-bold text-gray-900">${totalCommission.toFixed(2)}</p>
+                <p className="text-xs text-gray-600 mt-1">20% of payments</p>
+              </div>
             </div>
           </div>
 
@@ -133,6 +143,7 @@ export default function AdminPaymentsPage() {
                     <th className="px-6 py-4 text-left text-sm font-bold text-gray-900">Payment ID</th>
                     <th className="px-6 py-4 text-left text-sm font-bold text-gray-900">Customer</th>
                     <th className="px-6 py-4 text-left text-sm font-bold text-gray-900">Amount</th>
+                    <th className="px-6 py-4 text-left text-sm font-bold text-gray-900">Commission</th>
                     <th className="px-6 py-4 text-left text-sm font-bold text-gray-900">Method</th>
                     <th className="px-6 py-4 text-left text-sm font-bold text-gray-900">Status</th>
                     <th className="px-6 py-4 text-left text-sm font-bold text-gray-900">Date</th>
@@ -154,6 +165,11 @@ export default function AdminPaymentsPage() {
                       <td className="px-6 py-4">
                         <span className="font-bold text-gray-900">
                           {payment.currency} {payment.amount.toFixed(2)}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="font-bold text-indigo-600">
+                          ${(payment.adminCommission || 0).toFixed(2)}
                         </span>
                       </td>
                       <td className="px-6 py-4">

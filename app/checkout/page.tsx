@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useSession } from 'next-auth/react'
 import { useCart } from '../context/CartContext'
 import Navigation from '../components/Navigation'
 import Footer from '../components/Footer'
@@ -9,9 +10,12 @@ import { useRouter } from 'next/navigation'
 type PaymentMethod = 'PAYPAL' | 'MPESA' | null
 
 export default function CheckoutPage() {
+  const { data: session } = useSession()
   const { cartItems, getTotalPrice, clearCart } = useCart()
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(null)
   const [phoneNumber, setPhoneNumber] = useState('')
+  const [guestName, setGuestName] = useState('')
+  const [guestEmail, setGuestEmail] = useState('')
   const [processing, setProcessing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const router = useRouter()
@@ -23,6 +27,18 @@ export default function CheckoutPage() {
     if (!paymentMethod) {
       setError('Please select a payment method')
       return
+    }
+
+    // Guest checkout validation
+    if (!session) {
+      if (!guestName || !guestEmail) {
+        setError('Please enter your name and email for guest checkout')
+        return
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail)) {
+        setError('Please enter a valid email address')
+        return
+      }
     }
 
     if (paymentMethod === 'MPESA' && !phoneNumber) {
@@ -55,6 +71,10 @@ export default function CheckoutPage() {
             })),
             totalAmount: total,
             currency: currency,
+            ...(!session && {
+              guestName,
+              guestEmail
+            })
           }),
         })
       } catch (fetchError) {
@@ -242,6 +262,48 @@ export default function CheckoutPage() {
           <h1 className="text-4xl font-bold text-gray-900 mb-8">Checkout</h1>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Guest Checkout Form */}
+            {!session && (
+              <div className="lg:col-span-2">
+                <div className="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                  <h2 className="text-2xl font-bold text-gray-900 mb-4">Guest Checkout</h2>
+                  <p className="text-gray-800 font-medium mb-6">No account needed! Just enter your details.</p>
+                  
+                  <div className="space-y-4">
+                    <div>
+                      <label htmlFor="guestName" className="block text-sm font-medium text-gray-900 mb-2">
+                        Full Name <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        id="guestName"
+                        type="text"
+                        value={guestName}
+                        onChange={(e) => setGuestName(e.target.value)}
+                        required
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors text-gray-900 placeholder:text-gray-500"
+                        placeholder="John Doe"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="guestEmail" className="block text-sm font-medium text-gray-900 mb-2">
+                        Email Address <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        id="guestEmail"
+                        type="email"
+                        value={guestEmail}
+                        onChange={(e) => setGuestEmail(e.target.value)}
+                        required
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-colors text-gray-900 placeholder:text-gray-500"
+                        placeholder="your@email.com"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Payment Method Selection */}
             <div className="lg:col-span-2 space-y-6">
               <div className="bg-white rounded-2xl shadow-lg p-6">

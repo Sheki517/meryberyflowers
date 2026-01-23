@@ -13,6 +13,7 @@ interface AdminStats {
   totalProducts: number
   totalOrders: number
   totalRevenue: number
+  totalCommission: number
   pendingOrders: number
 }
 
@@ -80,7 +81,7 @@ export default function AdminDashboard() {
 
           {/* Stats Cards */}
           {stats && (
-            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-6 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-7 gap-6 mb-8">
               <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-600">
                 <div className="flex items-center justify-between">
                   <div>
@@ -124,10 +125,21 @@ export default function AdminDashboard() {
               <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-yellow-600">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-600 text-sm font-medium mb-1">Revenue</p>
+                    <p className="text-gray-600 text-sm font-medium mb-1">Total Revenue</p>
                     <p className="text-2xl font-bold text-gray-900">${stats.totalRevenue.toFixed(2)}</p>
                   </div>
                   <div className="text-4xl">💰</div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-indigo-600">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-gray-600 text-sm font-medium mb-1">Admin Commission</p>
+                    <p className="text-2xl font-bold text-gray-900">${stats.totalCommission.toFixed(2)}</p>
+                    <p className="text-xs text-gray-600 mt-1">20% of all payments</p>
+                  </div>
+                  <div className="text-4xl">💵</div>
                 </div>
               </div>
 

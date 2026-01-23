@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { useSession } from 'next-auth/react'
 import Navigation from './components/Navigation'
 import Footer from './components/Footer'
 
@@ -16,7 +17,9 @@ interface Product {
 }
 
 export default function Home() {
+  const { data: session } = useSession()
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([])
+  const [showRoleSelection, setShowRoleSelection] = useState(false)
 
   useEffect(() => {
     fetch('/api/products')
@@ -27,9 +30,7 @@ export default function Home() {
         return res.json()
       })
       .then(data => {
-        // Ensure data is always an array
         if (Array.isArray(data)) {
-          // Get first 3 products as featured
           setFeaturedProducts(data.slice(0, 3))
         } else {
           console.error('Invalid data format:', data)
@@ -46,7 +47,7 @@ export default function Home() {
     <div className="min-h-screen bg-gradient-to-b from-pink-50 to-white">
       <Navigation />
 
-      {/* Hero Section */}
+      {/* Hero Section with Role Selection */}
       <section className="relative overflow-hidden py-24 px-4 sm:px-6 lg:px-8">
         <div className="absolute inset-0 bg-gradient-to-r from-pink-100/50 to-rose-100/50"></div>
         <div className="relative max-w-7xl mx-auto text-center">
@@ -56,30 +57,94 @@ export default function Home() {
               Around the World
             </span>
           </h1>
-          <p className="text-xl md:text-2xl text-gray-700 mb-10 max-w-3xl mx-auto">
+          <p className="text-xl md:text-2xl text-gray-800 font-medium mb-10 max-w-3xl mx-auto">
             Import and export premium flowers with our global network of trusted suppliers. 
             Quality guaranteed, delivered fresh.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/products"
-              className="bg-gradient-to-r from-pink-600 to-rose-500 text-white px-8 py-4 rounded-xl hover:from-pink-700 hover:to-rose-600 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 text-lg font-semibold"
-            >
-              Shop Now
-            </Link>
-            <Link
-              href="/suppliers"
-              className="bg-white text-pink-600 px-8 py-4 rounded-xl hover:bg-pink-50 transition-all shadow-lg hover:shadow-xl border-2 border-pink-200 text-lg font-semibold"
-            >
-              Browse Suppliers
-            </Link>
-            <Link
-              href="/register"
-              className="bg-pink-50 text-pink-600 px-8 py-4 rounded-xl hover:bg-pink-100 transition-all shadow-lg hover:shadow-xl border-2 border-pink-300 text-lg font-semibold"
-            >
-              Sign Up
-            </Link>
-          </div>
+
+          {/* Role Selection Section */}
+          {!session && (
+            <div className="mb-10">
+              <p className="text-lg text-gray-800 font-semibold mb-6">I am a:</p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                <Link
+                  href="/products"
+                  className="bg-white rounded-2xl shadow-lg p-8 hover:shadow-xl transition-all border-2 border-pink-200 hover:border-pink-400 group"
+                >
+                  <div className="text-6xl mb-4 group-hover:scale-110 transition-transform">🛒</div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Buyer</h3>
+                  <p className="text-gray-800 font-medium">Shop for flowers. No account needed!</p>
+                  <div className="mt-4 text-sm text-pink-600 font-semibold">Shop Now →</div>
+                </Link>
+
+                <Link
+                  href="/register"
+                  className="bg-white rounded-2xl shadow-lg p-8 hover:shadow-xl transition-all border-2 border-green-200 hover:border-green-400 group"
+                >
+                  <div className="text-6xl mb-4 group-hover:scale-110 transition-transform">🌺</div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Supplier</h3>
+                  <p className="text-gray-800 font-medium">Sell your flowers. Account required.</p>
+                  <div className="mt-4 text-sm text-green-600 font-semibold">Sign Up →</div>
+                </Link>
+
+                <Link
+                  href="/login"
+                  className="bg-white rounded-2xl shadow-lg p-8 hover:shadow-xl transition-all border-2 border-blue-200 hover:border-blue-400 group"
+                >
+                  <div className="text-6xl mb-4 group-hover:scale-110 transition-transform">👨‍💼</div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Admin</h3>
+                  <p className="text-gray-800 font-medium">Manage platform. Account required.</p>
+                  <div className="mt-4 text-sm text-blue-600 font-semibold">Login →</div>
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {/* Quick Actions for Logged In Users */}
+          {session && (
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link
+                href="/products"
+                className="bg-gradient-to-r from-pink-600 to-rose-500 text-white px-8 py-4 rounded-xl hover:from-pink-700 hover:to-rose-600 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 text-lg font-semibold"
+              >
+                Shop Now
+              </Link>
+              {session.user?.role === 'SUPPLIER' && (
+                <Link
+                  href="/supplier/dashboard"
+                  className="bg-white text-pink-600 px-8 py-4 rounded-xl hover:bg-pink-50 transition-all shadow-lg hover:shadow-xl border-2 border-pink-200 text-lg font-semibold"
+                >
+                  Supplier Dashboard
+                </Link>
+              )}
+              {session.user?.role === 'ADMIN' && (
+                <Link
+                  href="/admin/dashboard"
+                  className="bg-white text-blue-600 px-8 py-4 rounded-xl hover:bg-blue-50 transition-all shadow-lg hover:shadow-xl border-2 border-blue-200 text-lg font-semibold"
+                >
+                  Admin Dashboard
+                </Link>
+              )}
+            </div>
+          )}
+
+          {/* Quick Actions for Guests */}
+          {!session && (
+            <div className="flex flex-col sm:flex-row gap-4 justify-center mt-6">
+              <Link
+                href="/products"
+                className="bg-gradient-to-r from-pink-600 to-rose-500 text-white px-8 py-4 rounded-xl hover:from-pink-700 hover:to-rose-600 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 text-lg font-semibold"
+              >
+                Shop as Guest
+              </Link>
+              <Link
+                href="/register"
+                className="bg-white text-pink-600 px-8 py-4 rounded-xl hover:bg-pink-50 transition-all shadow-lg hover:shadow-xl border-2 border-pink-200 text-lg font-semibold"
+              >
+                Create Account
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
@@ -117,7 +182,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold text-gray-900 mb-4">Featured Flowers</h2>
-            <p className="text-xl text-gray-700">Handpicked selections from our collection</p>
+            <p className="text-xl text-gray-800 font-medium">Handpicked selections from our collection</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {featuredProducts.length > 0 ? (
@@ -128,19 +193,23 @@ export default function Home() {
                   className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all transform hover:-translate-y-2 overflow-hidden group"
                 >
                   <div className="h-64 bg-gradient-to-br from-pink-100 to-rose-100 flex items-center justify-center text-8xl group-hover:scale-110 transition-transform">
-                    {product.imageUrl || '🌹'}
+                    {product.imageUrl ? (
+                      <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
+                    ) : (
+                      '🌹'
+                    )}
                   </div>
                   <div className="p-6">
                     <h3 className="text-xl font-bold mb-2 text-gray-900 group-hover:text-pink-600 transition-colors">
                       {product.name}
                     </h3>
-                    <p className="text-gray-700 mb-4 line-clamp-2">{product.description}</p>
+                    <p className="text-gray-800 mb-4 line-clamp-2 font-medium">{product.description}</p>
                     <div className="flex justify-between items-center">
                       <p className="text-2xl font-bold bg-gradient-to-r from-pink-600 to-rose-500 bg-clip-text text-transparent">
                         {product.currency} {product.price.toFixed(2)}
                       </p>
                       {product.originCountry && (
-                        <span className="text-sm text-gray-700 font-medium">📍 {product.originCountry}</span>
+                        <span className="text-sm text-gray-800 font-medium">📍 {product.originCountry}</span>
                       )}
                     </div>
                   </div>
