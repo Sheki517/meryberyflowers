@@ -112,19 +112,46 @@ async function getMpesaAccessToken(): Promise<string> {
   } catch (error: any) {
     console.error('=== M-PESA OAUTH ERROR DETAILS ===')
     console.error('Error message:', error.message)
+    console.error('Error code:', error.code)
     console.error('Status:', error.response?.status)
     console.error('Status text:', error.response?.statusText)
     console.error('Response data:', JSON.stringify(error.response?.data, null, 2))
-    console.error('Request URL:', `${MPESA_BASE_URL}/oauth/v1/generate?grant_type=client_credentials`)
-    console.error('Has Consumer Key:', !!consumerKey)
-    console.error('Has Consumer Secret:', !!consumerSecret)
+    console.error('Request URL:', oauthUrl)
+    console.error('Base URL:', MPESA_BASE_URL)
+    console.error('Consumer Key present:', !!trimmedKey)
+    console.error('Consumer Secret present:', !!trimmedSecret)
+    console.error('Consumer Key length:', trimmedKey?.length || 0)
+    console.error('Consumer Secret length:', trimmedSecret?.length || 0)
+    console.error('Full error object:', JSON.stringify({
+      message: error.message,
+      code: error.code,
+      response: error.response ? {
+        status: error.response.status,
+        statusText: error.response.statusText,
+        data: error.response.data
+      } : null,
+      request: error.request ? {
+        method: error.config?.method,
+        url: error.config?.url,
+        headers: error.config?.headers
+      } : null
+    }, null, 2))
     
-    const errorMsg = error.response?.data?.error_description || 
-                    error.response?.data?.error || 
-                    error.response?.data?.message ||
-                    error.message
+    // Extract detailed error message
+    let errorMsg = error.message
+    if (error.response?.data) {
+      errorMsg = error.response.data.error_description || 
+                 error.response.data.error || 
+                 error.response.data.message ||
+                 JSON.stringify(error.response.data)
+    }
     
-    throw new Error(`M-Pesa authentication failed: ${errorMsg}. Status: ${error.response?.status || 'N/A'}`)
+    // Preserve original error details
+    const enhancedError: any = new Error(`M-Pesa authentication failed: ${errorMsg}`)
+    enhancedError.status = error.response?.status
+    enhancedError.responseData = error.response?.data
+    enhancedError.originalError = error
+    throw enhancedError
   }
 }
 
@@ -442,11 +469,28 @@ export async function POST(request: NextRequest) {
           }
         }
 
+        console.error('=== M-PESA PAYMENT ERROR (OUTER CATCH) ===')
+        console.error('Error message:', error.message)
+        console.error('Error status:', error.status || error.response?.status)
+        console.error('Error code:', error.code)
+        console.error('Response data:', error.responseData || error.response?.data)
+        console.error('Original error:', error.originalError || error)
+        console.error('Full error details:', JSON.stringify({
+          message: error.message,
+          status: error.status || error.response?.status,
+          code: error.code,
+          responseData: error.responseData || error.response?.data,
+          originalError: error.originalError ? {
+            message: error.originalError.message,
+            response: error.originalError.response?.data
+          } : null
+        }, null, 2))
+        
         console.error('M-Pesa payment error details:', {
           finalErrorMessage: errorMessage,
           originalMessage: error.message,
-          response: error.response?.data,
-          status: error.response?.status,
+          response: error.responseData || error.response?.data,
+          status: error.status || error.response?.status,
           code: error.code
         })
 
