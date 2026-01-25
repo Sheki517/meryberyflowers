@@ -51,10 +51,45 @@ const getFlutterwaveClient = () => {
   return new Flutterwave(publicKey, secretKey)
 }
 
-// M-Pesa STK Push function (via Flutterwave)
-async function initiateMpesaSTKPush(phoneNumber: string, amount: number, orderId: string) {
-  const flw = getFlutterwaveClient()
+// M-Pesa Daraja API Configuration
+const MPESA_BASE_URL = process.env.MPESA_ENV === 'production' 
+  ? 'https://api.safaricom.co.ke' 
+  : 'https://sandbox.safaricom.co.ke'
+
+// Get M-Pesa OAuth Access Token
+async function getMpesaAccessToken(): Promise<string> {
+  const consumerKey = process.env.MPESA_CONSUMER_KEY
+  const consumerSecret = process.env.MPESA_CONSUMER_SECRET
   
+  if (!consumerKey || !consumerSecret) {
+    throw new Error('M-Pesa credentials not configured. Please add MPESA_CONSUMER_KEY and MPESA_CONSUMER_SECRET to your .env.local file.')
+  }
+
+  // Create base64 encoded credentials
+  const credentials = Buffer.from(`${consumerKey}:${consumerSecret}`).toString('base64')
+
+  try {
+    const response = await axios.get(`${MPESA_BASE_URL}/oauth/v1/generate?grant_type=client_credentials`, {
+      headers: {
+        'Authorization': `Basic ${credentials}`,
+        'Content-Type': 'application/json'
+      },
+      timeout: 30000
+    })
+
+    if (response.data.access_token) {
+      return response.data.access_token
+    } else {
+      throw new Error('Failed to get M-Pesa access token: ' + JSON.stringify(response.data))
+    }
+  } catch (error: any) {
+    console.error('M-Pesa OAuth error:', error.response?.data || error.message)
+    throw new Error(`M-Pesa authentication failed: ${error.response?.data?.error_description || error.message}`)
+  }
+}
+
+// M-Pesa STK Push function (via Daraja API)
+async function initiateMpesaSTKPush(phoneNumber: string, amount: number, orderId: string) {
   // Format phone number (ensure it starts with country code)
   let formattedPhone = phoneNumber.trim().replace(/\s+/g, '')
   
@@ -75,7 +110,7 @@ async function initiateMpesaSTKPush(phoneNumber: string, amount: number, orderId
     throw new Error(`Invalid phone number format. Expected format: 254XXXXXXXXX or 0XXXXXXXXX. Got: ${phoneNumber}`)
   }
 
-  console.log('Initiating Flutterwave M-Pesa payment:', {
+  console.log('Initiating M-Pesa Daraja STK Push:', {
     originalPhone: phoneNumber,
     formattedPhone,
     amount,
@@ -83,121 +118,99 @@ async function initiateMpesaSTKPush(phoneNumber: string, amount: number, orderId
   })
 
   try {
-    // Flutterwave Charge API for M-Pesa STK Push
-    // Use Charge API with type=mpesa for collecting payments (STK Push)
-    // MobileMoney is for transfers, Charge is for collecting payments
-    const txRef = `ORDER-${orderId}-${Date.now()}`
-    const payload = {
-      tx_ref: txRef, // Unique transaction reference
-      amount: Math.round(amount),
-      currency: 'KES',
-      network: 'SAFARICOM', // Required: SAFARICOM or AIRTEL for KES
-      email: 'customer@example.com', // Can be retrieved from order/user if available
-      phone_number: formattedPhone,
-      fullname: 'Customer' // Optional, can be retrieved from order if available
+    // Get access token
+    const accessToken = await getMpesaAccessToken()
+    
+    // Get required M-Pesa parameters
+    const shortCode = process.env.MPESA_SHORTCODE || '174379' // Default sandbox shortcode
+    const passkey = process.env.MPESA_PASSKEY || 'bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919' // Default sandbox passkey
+    // Use MPESA_CALLBACK_URL if set, otherwise construct from NEXTAUTH_URL
+    // For local testing with ngrok, set MPESA_CALLBACK_URL in .env.local to your ngrok URL
+    const callbackUrl = process.env.MPESA_CALLBACK_URL || 
+      `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/api/payments/mpesa-callback`
+    
+    // Generate timestamp (YYYYMMDDHHmmss format)
+    const now = new Date()
+    const year = now.getFullYear()
+    const month = String(now.getMonth() + 1).padStart(2, '0')
+    const day = String(now.getDate()).padStart(2, '0')
+    const hours = String(now.getHours()).padStart(2, '0')
+    const minutes = String(now.getMinutes()).padStart(2, '0')
+    const seconds = String(now.getSeconds()).padStart(2, '0')
+    const timestamp = `${year}${month}${day}${hours}${minutes}${seconds}`
+    
+    // Generate password (base64 encoded shortcode + passkey + timestamp)
+    const password = Buffer.from(`${shortCode}${passkey}${timestamp}`).toString('base64')
+    
+    // Generate unique transaction reference
+    const accountReference = `ORDER-${orderId}`
+    const transactionDesc = `Payment for order ${orderId}`
+    
+    const stkPushPayload = {
+      BusinessShortCode: shortCode,
+      Password: password,
+      Timestamp: timestamp,
+      TransactionType: 'CustomerPayBillOnline',
+      Amount: Math.round(amount),
+      PartyA: formattedPhone,
+      PartyB: shortCode,
+      PhoneNumber: formattedPhone,
+      CallBackURL: callbackUrl,
+      AccountReference: accountReference,
+      TransactionDesc: transactionDesc
     }
 
-    console.log('=== FLUTTERWAVE M-PESA REQUEST ===')
-    console.log('Endpoint: https://api.flutterwave.com/v3/charges?type=mpesa')
-    console.log('Payload:', JSON.stringify(payload, null, 2))
-    console.log('Has Secret Key:', !!process.env.FLUTTERWAVE_SECRET_KEY)
-    console.log('Secret Key Prefix:', process.env.FLUTTERWAVE_SECRET_KEY?.substring(0, 15) + '...')
+    console.log('=== M-PESA DARAJA STK PUSH REQUEST ===')
+    console.log('Endpoint:', `${MPESA_BASE_URL}/mpesa/stkpush/v1/processrequest`)
+    console.log('Payload:', JSON.stringify(stkPushPayload, null, 2))
 
-    // Use Charge API endpoint directly via axios since SDK method might not exist
-    // Flutterwave Charge API: POST /v3/charges?type=mpesa
-    const flwSecretKey = process.env.FLUTTERWAVE_SECRET_KEY
-    
-    if (!flwSecretKey) {
-      throw new Error('FLUTTERWAVE_SECRET_KEY is not configured')
-    }
-    
-    let chargeResponse
-    try {
-      chargeResponse = await axios.post(
-        'https://api.flutterwave.com/v3/charges?type=mpesa',
-        payload,
-        {
-          headers: {
-            'Authorization': `Bearer ${flwSecretKey}`,
-            'Content-Type': 'application/json'
-          },
-          timeout: 30000,
-          validateStatus: () => true // Don't throw on any status code
-        }
-      )
-    } catch (axiosError: any) {
-      console.error('=== AXIOS REQUEST ERROR ===')
-      console.error('Error:', axiosError.message)
-      console.error('Code:', axiosError.code)
-      console.error('Response:', axiosError.response?.data)
-      console.error('Status:', axiosError.response?.status)
-      throw axiosError
-    }
-    
-    console.log('=== FLUTTERWAVE M-PESA RESPONSE ===')
-    console.log('HTTP Status:', chargeResponse.status)
-    console.log('Response Data:', JSON.stringify(chargeResponse.data, null, 2))
-    
-    const response = chargeResponse.data
-    
-    // Check for HTTP errors first
-    if (chargeResponse.status !== 200) {
-      const errorMsg = response.message || response.error || `HTTP ${chargeResponse.status}: ${chargeResponse.statusText}`
-      console.error('=== FLUTTERWAVE HTTP ERROR ===')
-      console.error('Status:', chargeResponse.status)
-      console.error('Message:', errorMsg)
-      console.error('Full Response:', JSON.stringify(response, null, 2))
-      throw new Error(`Flutterwave API error (${chargeResponse.status}): ${errorMsg}`)
-    }
-    
-    console.log('Flutterwave M-Pesa response status:', response.status)
-    console.log('Flutterwave M-Pesa response message:', response.message)
-    console.log('Flutterwave M-Pesa response data:', response.data)
+    const response = await axios.post(
+      `${MPESA_BASE_URL}/mpesa/stkpush/v1/processrequest`,
+      stkPushPayload,
+      {
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        },
+        timeout: 30000
+      }
+    )
 
-    // Flutterwave returns status 'success' or 'pending' when STK push is sent
-    if (response.status === 'success' || response.status === 'pending' || response.status === 'pending-validation') {
-      const txRef = response.data?.tx_ref || response.data?.flw_ref || `ORDER-${orderId}`
+    console.log('=== M-PESA DARAJA STK PUSH RESPONSE ===')
+    console.log('Response:', JSON.stringify(response.data, null, 2))
+
+    if (response.data.ResponseCode === '0') {
       console.log('=== M-PESA STK PUSH SUCCESS ===')
-      console.log('Transaction Reference:', txRef)
-      console.log('Flutterwave ID:', response.data?.id)
+      console.log('CheckoutRequestID:', response.data.CheckoutRequestID)
+      console.log('CustomerMessage:', response.data.CustomerMessage)
       
       return {
-        checkoutRequestID: txRef,
-        responseCode: '0',
-        responseDescription: response.message || response.data?.processor_response || 'STK Push sent successfully',
-        customerMessage: response.message || response.data?.customer?.message || 'Please check your phone to complete the payment',
-        flutterwaveTxRef: txRef,
-        flutterwaveId: response.data?.id
+        checkoutRequestID: response.data.CheckoutRequestID,
+        responseCode: response.data.ResponseCode,
+        responseDescription: response.data.ResponseDescription,
+        customerMessage: response.data.CustomerMessage,
+        merchantRequestID: response.data.MerchantRequestID
       }
     } else {
-      const errorMsg = response.message || response.data?.processor_response || 'Failed to initiate M-Pesa payment'
-      console.error('=== FLUTTERWAVE NON-SUCCESS STATUS ===')
-      console.error('Status:', response.status)
-      console.error('Message:', errorMsg)
-      console.error('Full Response:', JSON.stringify(response, null, 2))
+      const errorMsg = response.data.ResponseDescription || response.data.errorMessage || 'Failed to initiate M-Pesa payment'
+      console.error('=== M-PESA STK PUSH FAILED ===')
+      console.error('ResponseCode:', response.data.ResponseCode)
+      console.error('ResponseDescription:', response.data.ResponseDescription)
       throw new Error(errorMsg)
     }
   } catch (error: any) {
-    console.error('=== FLUTTERWAVE M-PESA ERROR (CATCH BLOCK) ===')
+    console.error('=== M-PESA DARAJA ERROR ===')
     console.error('Error Message:', error.message)
-    console.error('Error Stack:', error.stack)
     
     if (error.response) {
       console.error('Response Status:', error.response.status)
       console.error('Response Data:', JSON.stringify(error.response.data, null, 2))
-      console.error('Response Headers:', error.response.headers)
-    } else if (error.request) {
-      console.error('Request made but no response received')
-      console.error('Request:', error.request)
-    }
-    
-    console.error('Error Code:', error.code)
-    console.error('Full Error:', JSON.stringify(error, Object.getOwnPropertyNames(error), 2))
-    
-    // Handle Flutterwave-specific errors
-    if (error.response?.data) {
-      const errorMsg = error.response.data.message || error.response.data.error || error.message || 'M-Pesa payment initiation failed'
-      throw new Error(`Flutterwave M-Pesa error: ${errorMsg}`)
+      
+      const errorMsg = error.response.data?.errorMessage || 
+                      error.response.data?.ResponseDescription || 
+                      error.response.data?.error_description ||
+                      error.message
+      throw new Error(`M-Pesa payment failed: ${errorMsg}`)
     }
     
     throw error
@@ -318,19 +331,19 @@ export async function POST(request: NextRequest) {
         const mpesaResponse = await initiateMpesaSTKPush(phoneNumber, amount, orderId)
         
         if (mpesaResponse.responseCode === '0') {
-          transactionId = mpesaResponse.flutterwaveTxRef || mpesaResponse.checkoutRequestID
+          transactionId = mpesaResponse.checkoutRequestID
           paymentStatus = 'PENDING' // M-Pesa payments are pending until webhook
           paymentData = {
             checkoutRequestID: mpesaResponse.checkoutRequestID,
             customerMessage: mpesaResponse.customerMessage,
-            flutterwaveTxRef: mpesaResponse.flutterwaveTxRef,
-            flutterwaveId: mpesaResponse.flutterwaveId
+            merchantRequestID: mpesaResponse.merchantRequestID,
+            responseDescription: mpesaResponse.responseDescription
           }
         } else {
           throw new Error(mpesaResponse.responseDescription || 'M-Pesa payment initiation failed')
         }
       } catch (error: any) {
-        console.error('M-Pesa (Flutterwave) error caught:', {
+        console.error('M-Pesa (Daraja) error caught:', {
           message: error.message,
           stack: error.stack,
           response: error.response?.data,

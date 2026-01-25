@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
     message: 'Webhook endpoint is accessible',
     timestamp: new Date().toISOString(),
     endpoint: '/api/payments/mpesa-callback',
-    note: 'This endpoint accepts POST requests from Flutterwave webhooks'
+    note: 'This endpoint accepts POST requests from M-Pesa Daraja webhooks'
   })
 }
 
@@ -235,75 +235,157 @@ export async function POST(request: NextRequest) {
           message: 'Webhook received'
         })
       }
-    } else {
-      // Fallback: Try to handle old M-Pesa Daraja format (for backward compatibility)
-      const {
-        Body: {
-          stkCallback: {
-            CheckoutRequestID,
-            ResultCode,
-            ResultDesc,
-            CallbackMetadata
-          } = {}
-        } = {}
-      } = body
+    }
+    
+    // Handle M-Pesa Daraja callback format
+    // Format: { Body: { stkCallback: { CheckoutRequestID, ResultCode, ResultDesc, CallbackMetadata } } }
+    if (body.Body?.stkCallback) {
+      const stkCallback = body.Body.stkCallback
+      const checkoutRequestID = stkCallback.CheckoutRequestID
+      const resultCode = stkCallback.ResultCode
+      const resultDesc = stkCallback.ResultDesc
+      const callbackMetadata = stkCallback.CallbackMetadata
 
-      if (CheckoutRequestID) {
-        // Old M-Pesa Daraja callback format
-        const payment = await prisma.payment.findFirst({
-          where: {
-            transactionId: CheckoutRequestID,
-            method: 'MPESA'
-          },
-          include: {
-            order: true
+      console.log('M-Pesa Daraja callback received:', {
+        checkoutRequestID,
+        resultCode,
+        resultDesc
+      })
+
+      if (!checkoutRequestID) {
+        return NextResponse.json({ error: 'Invalid callback format' }, { status: 400 })
+      }
+
+      // Find payment by CheckoutRequestID
+      const payment = await prisma.payment.findFirst({
+        where: {
+          transactionId: checkoutRequestID,
+          method: 'MPESA'
+        },
+        include: {
+          order: true
+        }
+      })
+
+      if (!payment) {
+        console.error('Payment not found for CheckoutRequestID:', checkoutRequestID)
+        // Try to find by order ID if checkoutRequestID contains order ID
+        const orderIdMatch = checkoutRequestID.match(/ORDER-([^-]+)/)
+        if (orderIdMatch) {
+          const orderId = orderIdMatch[1]
+          const paymentByOrder = await prisma.payment.findFirst({
+            where: {
+              orderId: orderId,
+              method: 'MPESA',
+              status: 'PENDING'
+            },
+            include: {
+              order: true
+            }
+          })
+          if (paymentByOrder) {
+            // Update payment with CheckoutRequestID and process
+            if (resultCode === 0) {
+              const receiptNumber = callbackMetadata?.Item?.find(
+                (item: any) => item.Name === 'MpesaReceiptNumber'
+              )?.Value
+
+              const adminCommission = paymentByOrder.amount * 0.20
+              await prisma.payment.update({
+                where: { id: paymentByOrder.id },
+                data: {
+                  status: 'COMPLETED',
+                  transactionId: receiptNumber || checkoutRequestID,
+                  adminCommission
+                }
+              })
+
+              await prisma.order.update({
+                where: { id: paymentByOrder.orderId },
+                data: {
+                  status: 'CONFIRMED'
+                }
+              })
+
+              return NextResponse.json({ 
+                success: true,
+                message: 'Payment processed successfully'
+              })
+            } else {
+              await prisma.payment.update({
+                where: { id: paymentByOrder.id },
+                data: {
+                  status: 'FAILED'
+                }
+              })
+              return NextResponse.json({ 
+                success: false,
+                message: resultDesc || 'Payment failed'
+              })
+            }
+          }
+        }
+        return NextResponse.json({ error: 'Payment not found' }, { status: 404 })
+      }
+
+      // Process payment based on result code
+      if (resultCode === 0) {
+        // Payment successful
+        const receiptNumber = callbackMetadata?.Item?.find(
+          (item: any) => item.Name === 'MpesaReceiptNumber'
+        )?.Value
+
+        const amount = callbackMetadata?.Item?.find(
+          (item: any) => item.Name === 'Amount'
+        )?.Value
+
+        console.log('M-Pesa Daraja payment successful:', {
+          checkoutRequestID,
+          receiptNumber,
+          amount
+        })
+
+        // Calculate admin commission (20% of payment amount)
+        const adminCommission = payment.amount * 0.20
+        await prisma.payment.update({
+          where: { id: payment.id },
+          data: {
+            status: 'COMPLETED',
+            transactionId: receiptNumber || checkoutRequestID,
+            adminCommission
           }
         })
 
-        if (!payment) {
-          return NextResponse.json({ error: 'Payment not found' }, { status: 404 })
-        }
+        await prisma.order.update({
+          where: { id: payment.orderId },
+          data: {
+            status: 'CONFIRMED'
+          }
+        })
 
-        if (ResultCode === 0) {
-          const receiptNumber = CallbackMetadata?.Item?.find(
-            (item: any) => item.Name === 'MpesaReceiptNumber'
-          )?.Value
+        return NextResponse.json({ 
+          success: true,
+          message: 'Payment processed successfully'
+        })
+      } else {
+        // Payment failed
+        console.log('M-Pesa Daraja payment failed:', {
+          checkoutRequestID,
+          resultCode,
+          resultDesc
+        })
 
-          // Calculate admin commission (20% of payment amount)
-          const adminCommission = payment.amount * 0.20
-          await prisma.payment.update({
-            where: { id: payment.id },
-            data: {
-              status: 'COMPLETED',
-              transactionId: receiptNumber || CheckoutRequestID,
-              adminCommission
-            }
-          })
+        await prisma.payment.update({
+          where: { id: payment.id },
+          data: {
+            status: 'FAILED'
+          }
+        })
 
-          await prisma.order.update({
-            where: { id: payment.orderId },
-            data: {
-              status: 'CONFIRMED'
-            }
-          })
-
-          return NextResponse.json({ 
-            success: true,
-            message: 'Payment processed successfully'
-          })
-        } else {
-          await prisma.payment.update({
-            where: { id: payment.id },
-            data: {
-              status: 'FAILED'
-            }
-          })
-
-          return NextResponse.json({ 
-            success: false,
-            message: ResultDesc || 'Payment failed'
-          })
-        }
+        return NextResponse.json({ 
+          success: false,
+          message: resultDesc || 'Payment failed'
+        })
       }
     }
 
