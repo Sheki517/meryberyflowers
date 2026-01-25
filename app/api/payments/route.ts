@@ -83,8 +83,21 @@ async function getMpesaAccessToken(): Promise<string> {
       throw new Error('Failed to get M-Pesa access token: ' + JSON.stringify(response.data))
     }
   } catch (error: any) {
-    console.error('M-Pesa OAuth error:', error.response?.data || error.message)
-    throw new Error(`M-Pesa authentication failed: ${error.response?.data?.error_description || error.message}`)
+    console.error('=== M-PESA OAUTH ERROR DETAILS ===')
+    console.error('Error message:', error.message)
+    console.error('Status:', error.response?.status)
+    console.error('Status text:', error.response?.statusText)
+    console.error('Response data:', JSON.stringify(error.response?.data, null, 2))
+    console.error('Request URL:', `${MPESA_BASE_URL}/oauth/v1/generate?grant_type=client_credentials`)
+    console.error('Has Consumer Key:', !!consumerKey)
+    console.error('Has Consumer Secret:', !!consumerSecret)
+    
+    const errorMsg = error.response?.data?.error_description || 
+                    error.response?.data?.error || 
+                    error.response?.data?.message ||
+                    error.message
+    
+    throw new Error(`M-Pesa authentication failed: ${errorMsg}. Status: ${error.response?.status || 'N/A'}`)
   }
 }
 
