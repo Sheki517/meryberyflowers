@@ -65,19 +65,46 @@ async function getMpesaAccessToken(): Promise<string> {
     throw new Error('M-Pesa credentials not configured. Please add MPESA_CONSUMER_KEY and MPESA_CONSUMER_SECRET to your .env.local file.')
   }
 
+  // Trim any whitespace from credentials (common issue from copy-paste)
+  const trimmedKey = consumerKey.trim()
+  const trimmedSecret = consumerSecret.trim()
+  
   // Create base64 encoded credentials
-  const credentials = Buffer.from(`${consumerKey}:${consumerSecret}`).toString('base64')
+  const credentials = Buffer.from(`${trimmedKey}:${trimmedSecret}`).toString('base64')
+  
+  const oauthUrl = `${MPESA_BASE_URL}/oauth/v1/generate?grant_type=client_credentials`
+  
+  console.log('=== M-PESA OAUTH REQUEST ===')
+  console.log('URL:', oauthUrl)
+  console.log('Consumer Key length:', trimmedKey.length)
+  console.log('Consumer Secret length:', trimmedSecret.length)
+  console.log('Consumer Key starts with:', trimmedKey.substring(0, 10))
+  console.log('Base64 credentials length:', credentials.length)
 
   try {
-    const response = await axios.get(`${MPESA_BASE_URL}/oauth/v1/generate?grant_type=client_credentials`, {
+    const response = await axios.get(oauthUrl, {
       headers: {
         'Authorization': `Basic ${credentials}`,
         'Content-Type': 'application/json'
       },
-      timeout: 30000
+      timeout: 30000,
+      validateStatus: () => true // Don't throw on any status
     })
 
+    console.log('=== M-PESA OAUTH RESPONSE ===')
+    console.log('Status:', response.status)
+    console.log('Response:', JSON.stringify(response.data, null, 2))
+    
+    if (response.status !== 200) {
+      const errorMsg = response.data?.error_description || 
+                      response.data?.error || 
+                      response.data?.message ||
+                      `HTTP ${response.status}: ${response.statusText}`
+      throw new Error(`M-Pesa OAuth failed (${response.status}): ${errorMsg}`)
+    }
+    
     if (response.data.access_token) {
+      console.log('Access token received, length:', response.data.access_token.length)
       return response.data.access_token
     } else {
       throw new Error('Failed to get M-Pesa access token: ' + JSON.stringify(response.data))
