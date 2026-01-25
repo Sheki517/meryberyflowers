@@ -458,14 +458,22 @@ export async function POST(request: NextRequest) {
         }
         
         // Extract detailed error message
+        // Check preserved error details first (from getMpesaAccessToken)
+        const responseData = error.responseData || error.response?.data
+        const statusCode = error.status || error.response?.status
+        
         let errorMessage = error.message || 'Unknown error occurred'
         
-        // Try to get more details from Flutterwave API response
-        if (error.response?.data) {
-          if (error.response.data.message) {
-            errorMessage = error.response.data.message
-          } else if (error.response.data.error) {
-            errorMessage = error.response.data.error
+        // Try to get more details from M-Pesa API response
+        if (responseData) {
+          if (responseData.error_description) {
+            errorMessage = responseData.error_description
+          } else if (responseData.message) {
+            errorMessage = responseData.message
+          } else if (responseData.error) {
+            errorMessage = responseData.error
+          } else if (typeof responseData === 'string') {
+            errorMessage = responseData
           }
         }
 
@@ -489,9 +497,11 @@ export async function POST(request: NextRequest) {
         console.error('M-Pesa payment error details:', {
           finalErrorMessage: errorMessage,
           originalMessage: error.message,
-          response: error.responseData || error.response?.data,
-          status: error.status || error.response?.status,
-          code: error.code
+          response: responseData,
+          status: statusCode,
+          code: error.code,
+          hasResponseData: !!responseData,
+          hasStatus: !!statusCode
         })
 
         return NextResponse.json(
