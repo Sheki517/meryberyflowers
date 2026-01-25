@@ -155,8 +155,31 @@ async function getMpesaAccessToken(): Promise<string> {
   }
 }
 
+// Currency conversion helper
+function convertToKES(amount: number, fromCurrency: string): number {
+  if (fromCurrency.toUpperCase() === 'KES') {
+    return amount
+  }
+  
+  // Exchange rates (can be configured via env vars or use defaults)
+  const usdToKesRate = parseFloat(process.env.USD_TO_KES_RATE || '135') // Default: 1 USD = 135 KES
+  
+  const exchangeRates: Record<string, number> = {
+    USD: usdToKesRate,
+    EUR: parseFloat(process.env.EUR_TO_KES_RATE || '145'), // Default: 1 EUR = 145 KES
+    GBP: parseFloat(process.env.GBP_TO_KES_RATE || '170'), // Default: 1 GBP = 170 KES
+  }
+  
+  const rate = exchangeRates[fromCurrency.toUpperCase()] || usdToKesRate // Default to USD rate
+  const kesAmount = amount * rate
+  
+  console.log(`Converting ${amount} ${fromCurrency} to KES: ${kesAmount.toFixed(2)} KES (rate: ${rate} KES per ${fromCurrency})`)
+  
+  return kesAmount
+}
+
 // M-Pesa STK Push function (via Daraja API)
-async function initiateMpesaSTKPush(phoneNumber: string, amount: number, orderId: string) {
+async function initiateMpesaSTKPush(phoneNumber: string, amount: number, currency: string, orderId: string) {
   // Format phone number (ensure it starts with country code)
   let formattedPhone = phoneNumber.trim().replace(/\s+/g, '')
   
@@ -177,10 +200,15 @@ async function initiateMpesaSTKPush(phoneNumber: string, amount: number, orderId
     throw new Error(`Invalid phone number format. Expected format: 254XXXXXXXXX or 0XXXXXXXXX. Got: ${phoneNumber}`)
   }
 
+  // Convert amount to KES if needed (M-Pesa only accepts KES)
+  const kesAmount = convertToKES(amount, currency)
+  
   console.log('Initiating M-Pesa Daraja STK Push:', {
     originalPhone: phoneNumber,
     formattedPhone,
-    amount,
+    originalAmount: amount,
+    originalCurrency: currency,
+    kesAmount: kesAmount.toFixed(2),
     orderId
   })
 
@@ -211,14 +239,17 @@ async function initiateMpesaSTKPush(phoneNumber: string, amount: number, orderId
     
     // Generate unique transaction reference
     const accountReference = `ORDER-${orderId}`
-    const transactionDesc = `Payment for order ${orderId}`
+    const transactionDesc = `Payment for order ${orderId} (${amount} ${currency})`
+    
+    // M-Pesa requires amount in KES and as integer (no decimals)
+    const mpesaAmount = Math.round(kesAmount)
     
     const stkPushPayload = {
       BusinessShortCode: shortCode,
       Password: password,
       Timestamp: timestamp,
       TransactionType: 'CustomerPayBillOnline',
-      Amount: Math.round(amount),
+      Amount: mpesaAmount,
       PartyA: formattedPhone,
       PartyB: shortCode,
       PhoneNumber: formattedPhone,
@@ -395,7 +426,7 @@ export async function POST(request: NextRequest) {
       }
 
       try {
-        const mpesaResponse = await initiateMpesaSTKPush(phoneNumber, amount, orderId)
+        const mpesaResponse = await initiateMpesaSTKPush(phoneNumber, amount, currency, orderId)
         
         if (mpesaResponse.responseCode === '0') {
           transactionId = mpesaResponse.checkoutRequestID
